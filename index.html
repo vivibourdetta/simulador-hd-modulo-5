@@ -211,6 +211,7 @@ function placeCo(){const co=$('#co');if(!co)return;const c=S.co;if(!c||!document
  if(side==='right'){top=r.top+r.height/2-h/2;left=r.right+14}
  else if(side==='left'){top=Math.max(48,r.top+r.height/2-h/2);left=Math.max(8,r.left-w-14)}
  else if(side==='in'){top=Math.max(56,r.top+14);left=Math.min(Math.max(8,r.left+r.width/2-w/2),W-w-8);co.style.setProperty('--ax',w/2+'px');side='top'}
+ else if(side==='bottom'){top=r.bottom+14;left=Math.min(Math.max(8,r.left+r.width/2-w/2),W-w-8);co.style.setProperty('--ax',Math.min(Math.max(14,r.left+r.width/2-left),w-14)+'px')}
  else{side=(r.top-h-14>48)?'top':(r.bottom+h+14<innerHeight?'bottom':'top');
   top=side==='top'?Math.max(48,r.top-h-14):r.bottom+14;left=Math.min(Math.max(8,r.left+r.width/2-w/2),W-w-8);
   co.style.setProperty('--ax',Math.min(Math.max(14,r.left+r.width/2-left),w-14)+'px')}
@@ -314,7 +315,7 @@ const ONB=[['.banner','Esto es un simulador: imita la pantalla de Gemini, pero n
 [null,'Cada recorrido termina con un pedido para completar y probar en Gemini. No escribas datos personales en el simulador ni en Gemini.']];
 let OB=0;
 function startOnb(){OB=0;if(!$('#oblock')){document.body.insertAdjacentHTML('beforeend','<div id="oblock"></div><div id="spot"></div><div id="obub" role="dialog" aria-modal="true" aria-live="polite"></div>')}document.body.classList.add('onb');showGuide();showOnb()}
-function endOnb(){['#oblock','#spot','#obub'].forEach(x=>$(x)?.remove());document.body.classList.remove('onb');S.intro=false;hl();render()}
+function endOnb(){['#oblock','#spot','#obub'].forEach(x=>$(x)?.remove());document.body.classList.remove('onb');S.intro=false;hl();render();setTimeout(()=>hl('.pick','Elige una de estas opciones para empezar','bottom'),100)}
 function showOnb(){const st=ONB[OB],sp=$('#spot'),b=$('#obub');hl();
  const last=OB===ONB.length-1;
  b.innerHTML=`<div class="ob-n">Cómo funciona este simulador - ${OB+1} de ${ONB.length}</div><div>${st[1]}</div><div class="ob-b">${last?'':'<button class="btns" id="obSkip">Saltar presentación</button>'}${OB?'<button class="btns" id="obPrev">Anterior</button>':''}<button class="btnp" id="obNext">${last?'Empezar':'Siguiente'}</button></div>`;
