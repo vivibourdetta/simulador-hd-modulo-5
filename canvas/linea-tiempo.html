@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Línea de tiempo: el proceso de independencia - 9º</title>
+<style>
+body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:#fffbeb;color:#1c1917;margin:0;font-size:20px;line-height:1.5}
+main{max-width:780px;margin:0 auto;padding:24px}
+h1{font-size:30px;margin:.2em 0}
+.note{background:#fef3c7;border-left:6px solid #b45309;padding:10px 14px;border-radius:8px;font-size:17px}
+ol{list-style:none;padding:0;margin:20px 0;border-left:6px solid #b45309}
+li{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid #d6d3d1;border-radius:12px;margin:0 0 12px 18px;padding:12px;position:relative}
+li::before{content:'';position:absolute;left:-31px;width:18px;height:18px;border-radius:50%;background:#b45309}
+li.bad{border-color:#b91c1c;background:#fef2f2}li.ok{border-color:#15803d;background:#f0fdf4}
+.t{flex:1}.yr{font-weight:800;color:#15803d;min-width:60px}
+.mk{font-weight:700;font-size:16px}
+button{font-size:20px;font-weight:700;background:#92400e;color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+button.mv{padding:6px 12px;background:#e7e5e4;color:#1c1917}
+button:focus,textarea:focus{outline:4px solid #2563eb;outline-offset:3px}
+textarea{font-size:20px;padding:10px;border:3px solid #57534e;border-radius:10px;width:100%;box-sizing:border-box;font-family:inherit}
+label{font-weight:700;display:block;margin:16px 0 6px}
+#fb{margin-top:12px;padding:12px;border-radius:10px;font-weight:600}
+</style></head><body><main>
+<h1>🕰️ El proceso de independencia</h1>
+<p>Ordena los hechos del más antiguo al más reciente. Usa los botones ▲ y ▼ para moverlos.</p>
+<p class="note">Actividad de ejemplo creada para el simulador del Módulo 5. No pide nombres ni datos personales.</p>
+<ol id="L" aria-label="Hechos para ordenar"></ol>
+<button id="ck">Comprobar el orden</button>
+<div id="fb" aria-live="polite"></div>
+<div id="q" hidden><label for="ex">¿Por qué la independencia no termina en 1825? Explica con tus palabras.</label><textarea id="ex" rows="4"></textarea><button id="cp" style="margin-top:10px">Copiar mi respuesta</button><span id="cf" aria-live="polite"></span></div>
+</main>
+<script>
+const H=[['Batalla de Las Piedras',1811],['Declaratoria de la Independencia',1825],['Convención Preliminar de Paz',1828],['Jura de la Constitución',1830]];
+let o=[2,0,3,1],done=false;const L=document.getElementById('L');
+function draw(marks){L.innerHTML=o.map((k,p)=>`<li class="${marks?(marks[p]?'ok':'bad'):''}"><span class="yr">${done?H[k][1]:''}</span><span class="t">${H[k][0]}</span>${marks&&!marks[p]?'<span class="mk">Revisar</span>':''}${done?'':`<button class="mv" aria-label="Subir ${H[k][0]}" data-u="${p}">▲</button><button class="mv" aria-label="Bajar ${H[k][0]}" data-d="${p}">▼</button>`}</li>`).join('');
+ L.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>mv(+b.dataset.u,-1));L.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>mv(+b.dataset.d,1))}
+function mv(p,d){const q=p+d;if(q<0||q>=o.length)return;[o[p],o[q]]=[o[q],o[p]];draw();const b=L.querySelectorAll('li')[q].querySelector(d<0?'[data-u]':'[data-d]');if(b)b.focus()}
+document.getElementById('ck').onclick=()=>{const m=o.map((k,p)=>k===p);const fb=document.getElementById('fb');
+ if(m.every(Boolean)){done=true;draw(m);fb.style.background='#dcfce7';fb.textContent='¡Orden correcto! Ahora se ven los años de cada hecho.';document.getElementById('ck').hidden=true;document.getElementById('q').hidden=false}
+ else{draw(m);fb.style.background='#fee2e2';fb.textContent='Hay '+m.filter(x=>!x).length+' hechos fuera de lugar. Los marcados con "Revisar" no están en su lugar.'}};
+document.getElementById('cp').onclick=()=>{try{navigator.clipboard.writeText(document.getElementById('ex').value)}catch(e){}document.getElementById('cf').textContent=' Respuesta copiada.'};
+draw();
+</script></body></html>

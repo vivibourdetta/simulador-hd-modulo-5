@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sala de escape: el laboratorio de las proporciones - 8º</title>
+<style>
+body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:#0f172a;color:#f8fafc;margin:0;font-size:20px;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:24px}
+h1{font-size:30px;margin:.2em 0}
+.note{background:#1e293b;border-left:6px solid #facc15;padding:10px 14px;border-radius:8px;font-size:17px}
+.prog{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}
+.lk{flex:1;min-width:150px;background:#1e293b;border:3px solid #475569;border-radius:12px;padding:10px;text-align:center;font-weight:700}
+.lk.open{border-color:#4ade80;color:#4ade80}.lk.now{border-color:#facc15;color:#facc15}
+.card{background:#f8fafc;color:#0f172a;border-radius:14px;padding:20px;margin-top:10px}
+label{font-weight:700;display:block;margin:12px 0 6px}
+input,textarea{font-size:22px;padding:10px;border:3px solid #334155;border-radius:10px;width:100%;box-sizing:border-box;font-family:inherit}
+input:focus,textarea:focus,button:focus{outline:4px solid #2563eb;outline-offset:3px}
+button{font-size:20px;font-weight:700;background:#1d4ed8;color:#fff;border:0;border-radius:10px;padding:12px 20px;margin-top:12px;cursor:pointer}
+button.sec{background:#e2e8f0;color:#0f172a}
+.fb{margin-top:12px;padding:12px;border-radius:10px;font-weight:600}
+.fb.bad{background:#fee2e2;color:#7f1d1d}.fb.ok{background:#dcfce7;color:#14532d}
+</style></head><body><main>
+<h1>🔐 El laboratorio de las proporciones</h1>
+<p>Quedaste encerrado en el laboratorio. Para salir tienes que abrir tres candados. Cada uno se abre con un número.</p>
+<p class="note">Actividad de ejemplo creada para el simulador del Módulo 5. No pide nombres ni datos personales.</p>
+<div class="prog" aria-label="Candados"><div class="lk now" id="k0">Candado 1: cerrado</div><div class="lk" id="k1">Candado 2: cerrado</div><div class="lk" id="k2">Candado 3: cerrado</div></div>
+<section class="card" id="stage" aria-live="polite"></section>
+</main>
+<script>
+const P=[
+{q:'Una receta de panqueques para 4 personas lleva 2 huevos. ¿Cuántos huevos hacen falta para 10 personas?',a:5,u:'huevos',h:'Pista: primero averigua cuántas personas comen con 1 huevo.'},
+{q:'Un ómnibus recorre 120 km en 2 horas, siempre a la misma velocidad. ¿Cuántos kilómetros recorre en 5 horas?',a:300,u:'km',h:'Pista: ¿cuántos kilómetros recorre en 1 hora?'},
+{q:'En un mapa, 1 cm representa 50 km. Dos ciudades están a 7 cm en el mapa. ¿Cuál es la distancia real entre ellas?',a:350,u:'km',h:'Pista: cada centímetro del mapa equivale a 50 km de verdad.'}];
+let i=0;const st=document.getElementById('stage');
+function show(){if(i>=P.length){final();return}
+ st.innerHTML=`<h2>Candado ${i+1}</h2><p>${P[i].q}</p><label for="r">Tu respuesta (${P[i].u})</label><input id="r" inputmode="numeric" autocomplete="off"><button id="b">Probar el código</button><div id="f"></div>`;
+ const r=document.getElementById('r');r.focus();r.onkeydown=e=>{if(e.key==='Enter')test()};document.getElementById('b').onclick=test}
+function test(){const v=parseFloat(document.getElementById('r').value.replace(',','.'));const f=document.getElementById('f');
+ if(v===P[i].a){document.getElementById('k'+i).className='lk open';document.getElementById('k'+i).textContent='Candado '+(i+1)+': abierto';i++;if(i<P.length){document.getElementById('k'+i).className='lk now'}f.className='fb ok';f.innerHTML='¡Se abrió! <button id="n">Seguir</button>';document.getElementById('n').onclick=show;document.getElementById('n').focus()}
+ else{f.className='fb bad';f.textContent='El candado no se abre. '+P[i].h}}
+function final(){st.innerHTML=`<h2>🎉 ¡Saliste del laboratorio!</h2><label for="ex">Explica con tus palabras cómo resolviste el tercer candado.</label><textarea id="ex" rows="4"></textarea><button id="cp">Copiar mi respuesta</button> <button class="sec" id="re">Volver a empezar</button><div id="cf" aria-live="polite"></div>`;
+ document.getElementById('cp').onclick=()=>{const t=document.getElementById('ex').value;try{navigator.clipboard.writeText(t)}catch(e){}document.getElementById('cf').textContent='Respuesta copiada. Pégala donde indique tu docente.'};
+ document.getElementById('re').onclick=()=>{i=0;[0,1,2].forEach(k=>{const e=document.getElementById('k'+k);e.className='lk'+(k?'':' now');e.textContent='Candado '+(k+1)+': cerrado'});show()}}
+show();
+</script></body></html>
