@@ -162,7 +162,7 @@ body.onb #co{z-index:90}
 </style>
 </head>
 <body>
-<div class="banner" role="note"><b>SIMULADOR</b> Espacio de práctica: no es Gemini y no usa inteligencia artificial. Las respuestas son ejemplos guardados. No escribas datos personales.<span class="sp"></span><button id="tgGuide" aria-expanded="true">Ocultar guía</button></div>
+<div class="banner" role="note"><b>SIMULADOR</b> Espacio de práctica: no es Gemini y no usa inteligencia artificial. Muestra respuestas de ejemplo obtenidas en Gemini. No escribas datos personales.<span class="sp"></span><button id="tgGuide" aria-expanded="true">Ocultar guía</button></div>
 <div class="app">
 <nav class="side" aria-label="Menú del asistente">
  <div class="brand"><span class="dot" aria-hidden="true"></span>Simulador</div>
@@ -307,7 +307,7 @@ function check(t){if(!S.tour)return 'Primero elige qué quieres practicar.';
  const ex=typeof st.exp==='function'?st.exp():st.exp;if(!ex.some(e=>sim(t,e)>=(st.min||.6)))return 'En el simulador las respuestas están guardadas: usa el pedido de la guía o uno muy parecido.';
  if(st.parts){const p=parts(t);if(Object.values(p).filter(Boolean).length<3){S.lastParts=p;return 'Al pedido le faltan partes. Revisa el perfil, la tarea, el contexto y el formato.'}}
  return null}
-const ONB=[['.banner','Esto es un simulador: imita la pantalla de Gemini, pero no usa IA. Las respuestas son ejemplos guardados.','bottom'],
+const ONB=[['.banner','Esto es un simulador: imita la pantalla de Gemini, pero no usa IA. Muestra respuestas de ejemplo obtenidas en Gemini.','bottom'],
 ['.side','Este menú es igual al de Gemini: aquí están Nueva conversación y Personalizar, donde se crean las habilidades.','right'],
 ['#box','Aquí escribes el pedido. Con el botón + eliges herramientas como Canvas.','bottom'],
 ['#guide','La guía te indica cada paso y te da los pedidos para copiar. El simulador solo responde a esos pedidos.','left'],
@@ -450,7 +450,7 @@ canvas:{name:'3. Crear una actividad interactiva con Canvas',steps:[
  {h:()=>`<h3>Pruébala como estudiante</h3><p>Ordena los hechos con ▲ y ▼ y presiona <b>Comprobar el orden</b>. Prueba primero con un orden incorrecto.</p><div class="g-card warn">Cuando el orden es correcto aparecen los años. Las fechas que genera la IA se verifican con una fuente confiable antes de usar la actividad.</div><p><b>Antes de usarla, revisa:</b> ¿los hechos y los años coinciden con tu fuente? ¿La pregunta final apunta a la meta de tu clase?</p><button class="g-btn" data-next>Seguir: ahora prueba en Gemini</button>`,hl:['#cvf','Prueba la línea de tiempo aquí','in']},
  {h:()=>`<h3>Ahora prueba en Gemini</h3><p>Crea una actividad interactiva para tu clase. En Gemini presiona <b>＋</b>, elige <b>Canvas</b> y pega este modelo:</p>${cc(G3)}${NOTE}<p>Prueba la actividad completa como estudiante. Si algo no funciona, avísale qué pasa y pídele que revise el código.</p>${OPEN}<button class="g-btn alt" data-fin>Volver a los recorridos</button>`}]}};
 function partsHTML(p){const L={perfil:'Perfil',tarea:'Tarea',contexto:'Contexto',formato:'Formato'},D={perfil:'quién hace el pedido',tarea:'qué resultado necesitas',contexto:'meta, grupo, recursos y qué evitar',formato:'cómo quieres la respuesta'};return `<div class="parts">${Object.keys(L).map(k=>`<div class="part ${p[k]?'y':'n'}"><b>${p[k]?'✓':'✗'} ${L[k]}</b><span>${D[k]}${p[k]?'':' (falta)'}</span></div>`).join('')}</div>`}
-function guideHome(){S.tour=null;S.msgs=[];S.tool=null;S.skill=null;hl();go('home');gBody.innerHTML=`<p class="g-prog">Simulador del Módulo 5</p><h3>Cómo funciona</h3><p>Esta pantalla imita la de Gemini. Elige en el centro qué quieres practicar.</p><div class="g-note">La guía te indica cada paso.</div><div class="g-note">Una flecha amarilla señala dónde hacer clic o qué leer.</div><div class="g-note">Usa los pedidos de la guía: las respuestas están guardadas y no se generan con IA.</div><p style="font-size:13px">Las respuestas son ejemplos reales obtenidos en Gemini en diciembre de 2026.</p><button class="g-btn alt" id="gOnb">Ver la presentación</button>`;$('#gOnb').onclick=()=>{S.intro=true;render()}}
+function guideHome(){S.tour=null;S.msgs=[];S.tool=null;S.skill=null;hl();go('home');gBody.innerHTML=`<p class="g-prog">Simulador del Módulo 5</p><h3>Cómo funciona</h3><p>Esta pantalla imita la de Gemini. Elige en el centro qué quieres practicar.</p><div class="g-note">La guía te indica cada paso.</div><div class="g-note">Una flecha amarilla señala dónde hacer clic o qué leer.</div><div class="g-note">Usa los pedidos de la guía: las respuestas están guardadas y no se generan con IA.</div><p style="font-size:13px">Las respuestas de ejemplo se obtuvieron en Gemini en diciembre de 2026 y se adaptaron al simulador. La sala de escape y la línea de tiempo se prepararon para el simulador.</p><button class="g-btn alt" id="gOnb">Ver la presentación</button>`;$('#gOnb').onclick=()=>{S.intro=true;render()}}
 function startTour(k){S.tour=k;S.step=0;S.msgs=[];go('home');showStep()}
 function showStep(){const st=TOURS[S.tour].steps[S.step];if(st.enter)st.enter();
  gBody.innerHTML=`<p class="g-prog">${TOURS[S.tour].name} - paso ${S.step+1} de ${TOURS[S.tour].steps.length}</p>`+st.h();bindG();if(st.after)st.after();runHL();gBody.scrollTop=0;gBody.querySelector('h3')?.focus?.()}
