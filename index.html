@@ -149,6 +149,11 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
 .pk{text-align:left;background:#f0f4f9;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;border:2px solid transparent}
 .pk:hover,.pk:focus-visible{border-color:#8ab4f8;background:#e8f0fe}
 .intro{background:#f0f4f9;border-radius:20px;padding:18px 24px;margin:0 auto 22px;max-width:640px}.intro li{margin:8px 0}.go{display:block;margin:0 auto;background:#0b57d0;color:#fff;border-radius:22px;padding:10px 28px;font-weight:600;font-size:16px}
+#oblock{position:fixed;inset:0;z-index:75}#spot{position:fixed;z-index:76;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.55);pointer-events:none;transition:all .3s}
+#obub{position:fixed;z-index:80;background:#fff;border-radius:16px;padding:16px 18px;max-width:400px;box-shadow:0 8px 28px #0005;font-size:15px}
+#obub .ob-n{font-size:12px;color:#5f6368;margin-bottom:4px}#obub .ob-b{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+#obub::after{content:"";position:absolute;border:10px solid transparent}#obub.top::after{top:100%;left:var(--ax);margin-left:-10px;border-top-color:#fff}#obub.bottom::after{bottom:100%;left:var(--ax);margin-left:-10px;border-bottom-color:#fff}#obub.left::after{left:100%;top:var(--ay);margin-top:-10px;border-left-color:#fff}#obub.right::after{right:100%;top:var(--ay);margin-top:-10px;border-right-color:#fff}
+body.onb #co{z-index:90}
 .pk em{font-style:normal;font-size:12px;font-weight:700;color:#0b57d0}.pk b{font-size:16px;font-weight:500}.pk span{font-size:14px;color:#444746}
 @media(max-width:600px){.pick{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1100px){.side{display:none}}
@@ -251,7 +256,7 @@ function slashMenu(){if(!S.skills.length){toast('Todavía no creaste habilidades
 function go(s){S.screen=s;render()}
 function render(){
  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('on',(S.screen==='skills'||S.screen==='skillform')?n.id==='navCustom':(S.screen==='home'&&n.id==='navNew')));
- if(S.screen==='home'&&!S.tour&&S.intro){comp.innerHTML='';comp.className='composer center';view.innerHTML=`<div class="wrap"><p class="kick">Simulador del Módulo 5 - Habilidades Digitales e IA para la Práctica Docente</p><h1 class="hello" style="margin:10px 0 20px">Cómo funciona este simulador</h1><ul class="intro"><li>Imita la pantalla de Gemini, pero <b>no usa IA</b>: responde con ejemplos guardados.</li><li>Una guía a la derecha te indica cada paso y una <b>flecha amarilla</b> te señala dónde hacer clic.</li><li>Usa los pedidos que te da la guía: el simulador solo responde a ellos.</li><li>Cada recorrido termina con un pedido para completar y probar en Gemini.</li><li>No escribas datos personales.</li></ul><button class="go" id="goStart">Empezar</button></div>`;$('#goStart').onclick=()=>{S.intro=false;render()};$('#goStart').focus()}
+ if(S.screen==='home'&&!S.tour&&S.intro){view.innerHTML=`<div class="wrap"><h1 class="hello">¿Por dónde empezamos?</h1>${composer(true)}</div>`;bindComposer();setTimeout(startOnb,50)}
  else if(S.screen==='home'){view.innerHTML=S.tour?`<div class="wrap"><h1 class="hello">¿Por dónde empezamos?</h1>${composer(true)}</div>`:`<div class="wrap"><p class="kick">Simulador del Módulo 5 - Habilidades Digitales e IA para la Práctica Docente</p><h1 class="hello" style="margin:10px 0 22px">¿Qué quieres practicar?</h1><div class="pick">${PICK.map(p=>`<button class="pk" data-tour="${p[0]}"><em>${p[1]}</em><b>${p[2]}</b><span>${p[3]}</span></button>`).join('')}</div>${composer(true)}</div>`;bindComposer();view.querySelectorAll('.pk').forEach(b=>b.onclick=()=>startTour(b.dataset.tour))}
  else if(S.screen==='chat'){view.innerHTML=`<div class="wrap" id="thread">${S.msgs.map(msgHTML).join('')}</div>`;composer(false);bindComposer();bindThread()}
  else if(S.screen==='skills'){comp.innerHTML='';view.innerHTML=skillsHTML();bindSkills()}
@@ -301,6 +306,33 @@ function check(t){if(!S.tour)return 'Primero elige qué quieres practicar.';
  const ex=typeof st.exp==='function'?st.exp():st.exp;if(!ex.some(e=>sim(t,e)>=(st.min||.6)))return 'En el simulador las respuestas están guardadas: usa el pedido de la guía o uno muy parecido.';
  if(st.parts){const p=parts(t);if(Object.values(p).filter(Boolean).length<3){S.lastParts=p;return 'Al pedido le faltan partes. Revisa el perfil, la tarea, el contexto y el formato.'}}
  return null}
+const ONB=[['.banner','Esto es un simulador: imita la pantalla de Gemini, pero no usa IA. Las respuestas son ejemplos guardados.','bottom'],
+['.side','Este menú es igual al de Gemini: aquí están Nueva conversación y Personalizar, donde se crean las habilidades.','right'],
+['#box','Aquí escribes el pedido. Con el botón + eliges herramientas como Canvas.','bottom'],
+['#guide','La guía te indica cada paso y te da los pedidos para copiar. El simulador solo responde a esos pedidos.','left'],
+['#box','Cuando veas una flecha amarilla como esta, te señala dónde hacer clic o qué leer.','bottom','demo'],
+[null,'Cada recorrido termina con un pedido para completar y probar en Gemini. No escribas datos personales en el simulador ni en Gemini.']];
+let OB=0;
+function startOnb(){OB=0;if(!$('#oblock')){document.body.insertAdjacentHTML('beforeend','<div id="oblock"></div><div id="spot"></div><div id="obub" role="dialog" aria-modal="true" aria-live="polite"></div>')}document.body.classList.add('onb');showGuide();showOnb()}
+function endOnb(){['#oblock','#spot','#obub'].forEach(x=>$(x)?.remove());document.body.classList.remove('onb');S.intro=false;hl();render()}
+function showOnb(){const st=ONB[OB],sp=$('#spot'),b=$('#obub');hl();
+ const last=OB===ONB.length-1;
+ b.innerHTML=`<div class="ob-n">Cómo funciona este simulador - ${OB+1} de ${ONB.length}</div><div>${st[1]}</div><div class="ob-b">${last?'':'<button class="btns" id="obSkip">Saltar presentación</button>'}${OB?'<button class="btns" id="obPrev">Anterior</button>':''}<button class="btnp" id="obNext">${last?'Empezar':'Siguiente'}</button></div>`;
+ $('#obNext').onclick=()=>{if(last)endOnb();else{OB++;showOnb()}};$('#obNext').focus();
+ const sk=$('#obSkip');if(sk)sk.onclick=endOnb;const pv=$('#obPrev');if(pv)pv.onclick=()=>{OB--;showOnb()};
+ const el=st[0]&&document.querySelector(st[0]);const r=el?el.getBoundingClientRect():null;
+ if(st[3]==='demo')hl('#plus','Haz clic aquí');
+ b.className='';b.style.left=b.style.top='';
+ if(!r||!r.width){sp.style.cssText='left:50%;top:50%;width:0;height:0';b.style.left=(innerWidth-b.offsetWidth)/2+'px';b.style.top=(innerHeight-b.offsetHeight)/2+'px';return}
+ const pad=6;sp.style.cssText=`left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+2*pad}px;height:${r.height+2*pad}px`;
+ const w=b.offsetWidth,h=b.offsetHeight;let side=st[2],L,T;
+ if(side==='bottom'&&r.bottom+h+24>innerHeight)side='top';
+ if(side==='bottom'||side==='top'){L=Math.min(Math.max(10,r.left+r.width/2-w/2),innerWidth-w-10);T=side==='bottom'?r.bottom+18:r.top-h-18;b.style.setProperty('--ax',Math.min(Math.max(16,r.left+r.width/2-L),w-16)+'px')}
+ else{T=Math.min(Math.max(60,r.top+Math.min(r.height/2,120)-h/2),innerHeight-h-10);L=side==='right'?r.right+18:r.left-w-18;b.style.setProperty('--ay',Math.min(Math.max(16,r.top+Math.min(r.height/2,120)-T),h-16)+'px')}
+ if(side==='top'&&st[3]==='demo')T-=50;
+ b.className=side;b.style.left=L+'px';b.style.top=T+'px'}
+addEventListener('resize',()=>{if($('#obub'))showOnb()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#obub'))endOnb()});
 function showGuide(){const g=$('#guide');if(g.classList.contains('closed'))$('#tgGuide').click()}
 function pointValid(bad){showGuide();
  if(!S.tour){hl('.pick','Elige qué quieres practicar');return}
@@ -408,7 +440,7 @@ canvas:{name:'3. Crear una actividad interactiva con Canvas',steps:[
  {h:()=>`<h3>Antes de compartir con tu grupo</h3><div class="g-card warn">El enlace es público: cualquiera que lo tenga puede abrir la actividad. Compártelo por el aula virtual y comprueba que se abre con otra cuenta. Según la configuración de tu cuenta institucional, puede que compartir no esté disponible: en ese caso, usa Descargar código o Google Sites.</div><div class="g-card ok"><b>Lo que hiciste</b><br>Pediste con contexto, probaste como estudiante, encontraste un problema de privacidad y un error real, y pediste las correcciones. Eso es revisar antes de usar.</div><button class="g-btn" data-next>Seguir: ahora prueba en Gemini</button>`},
  {h:()=>`<h3>Ahora prueba en Gemini</h3><p>Crea una actividad interactiva para tu clase. En Gemini presiona <b>＋</b>, elige <b>Canvas</b> y pega este modelo:</p>${cc(G3)}${NOTE}<p>Prueba la actividad completa como estudiante. Si algo no funciona, avísale qué pasa y pídele que revise el código.</p>${OPEN}<button class="g-btn alt" data-fin>Volver a los recorridos</button>`}]}};
 function partsHTML(p){const L={perfil:'Perfil',tarea:'Tarea',contexto:'Contexto',formato:'Formato'},D={perfil:'quién hace el pedido',tarea:'qué resultado necesitas',contexto:'meta, grupo, recursos y qué evitar',formato:'cómo quieres la respuesta'};return `<div class="parts">${Object.keys(L).map(k=>`<div class="part ${p[k]?'y':'n'}"><b>${p[k]?'✓':'✗'} ${L[k]}</b><span>${D[k]}${p[k]?'':' (falta)'}</span></div>`).join('')}</div>`}
-function guideHome(){S.tour=null;S.msgs=[];S.tool=null;S.skill=null;hl();go('home');gBody.innerHTML=`<p class="g-prog">Simulador del Módulo 5</p><h3>Cómo funciona</h3><p>Esta pantalla imita la de Gemini. Elige en el centro qué quieres practicar.</p><div class="g-note">La guía te indica cada paso.</div><div class="g-note">Una flecha amarilla señala dónde hacer clic o qué leer.</div><div class="g-note">Usa los pedidos de la guía: las respuestas están guardadas y no se generan con IA.</div><p style="font-size:13px">Las respuestas son ejemplos reales obtenidos en Gemini en diciembre de 2026.</p>`}
+function guideHome(){S.tour=null;S.msgs=[];S.tool=null;S.skill=null;hl();go('home');gBody.innerHTML=`<p class="g-prog">Simulador del Módulo 5</p><h3>Cómo funciona</h3><p>Esta pantalla imita la de Gemini. Elige en el centro qué quieres practicar.</p><div class="g-note">La guía te indica cada paso.</div><div class="g-note">Una flecha amarilla señala dónde hacer clic o qué leer.</div><div class="g-note">Usa los pedidos de la guía: las respuestas están guardadas y no se generan con IA.</div><p style="font-size:13px">Las respuestas son ejemplos reales obtenidos en Gemini en diciembre de 2026.</p><button class="g-btn alt" id="gOnb">Ver la presentación</button>`;$('#gOnb').onclick=()=>{S.intro=true;render()}}
 function startTour(k){S.tour=k;S.step=0;S.msgs=[];go('home');showStep()}
 function showStep(){const st=TOURS[S.tour].steps[S.step];if(st.enter)st.enter();
  gBody.innerHTML=`<p class="g-prog">${TOURS[S.tour].name} - paso ${S.step+1} de ${TOURS[S.tour].steps.length}</p>`+st.h();bindG();if(st.after)st.after();runHL();gBody.scrollTop=0;gBody.querySelector('h3')?.focus?.()}
