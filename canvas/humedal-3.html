@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador: Humedales del Uruguay - 7º Grado</title>
+    <!-- Tailwind CSS para diseño responsivo y accesible -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Fuente Inter para alta legibilidad -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        /* Estilos personalizados para controles deslizantes (sliders) accesibles y grandes */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 16px;
+            background: #cbd5e1;
+            border-radius: 999px;
+            outline: none;
+            cursor: pointer;
+            border: 2px solid #475569;
+        }
+
+        input[type="range"]:focus {
+            outline: 4px solid #2563eb;
+            outline-offset: 4px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #0f172a;
+            border: 4px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover,
+        input[type="range"]:focus::-webkit-slider-thumb {
+            transform: scale(1.15);
+            background: #1d4ed8;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #0f172a;
+            border: 4px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+            cursor: pointer;
+        }
+
+        /* Animaciones suaves para los elementos del humedal */
+        .wetland-element {
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-200 selection:text-blue-900">
+
+    <!-- Encabezado principal -->
+    <header class="bg-slate-900 text-white py-6 px-4 sm:px-8 border-b-4 border-emerald-500 shadow-md">
+        <div class="max-w-5xl mx-auto">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block bg-emerald-600 text-white text-sm font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2">
+                        Ciencias del Ambiente • 7º Grado
+                    </span>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+                        Explorando un Humedal del Uruguay
+                    </h1>
+                </div>
+                <button id="btn-reset" type="button" class="bg-white text-slate-900 hover:bg-slate-200 focus:ring-4 focus:ring-blue-400 font-bold text-base sm:text-lg px-5 py-3 rounded-xl shadow transition flex items-center gap-2">
+                    <span aria-hidden="true">↺</span> Reiniciar valores
+                </button>
+            </div>
+            <p class="mt-3 text-lg sm:text-xl text-slate-200 max-w-3xl leading-relaxed">
+                Mové los controles para ver cómo el clima y las actividades de las personas cambian la vida en nuestros humedales (como los Bañados de Rocha o los Humedales del Santa Lucía).
+            </p>
+        </div>
+    </header>
+
+    <!-- Aviso obligatorio de modelo simplificado -->
+    <div role="region" aria-label="Aviso importante sobre el simulador" class="bg-amber-100 border-b-2 border-amber-400 px-4 py-3">
+        <div class="max-w-5xl mx-auto flex items-start sm:items-center gap-3 text-amber-950">
+            <span class="text-2xl font-bold" aria-hidden="true">ℹ️</span>
+            <p class="text-base sm:text-lg font-semibold">
+                <strong>Nota importante:</strong> Esta simulación es un <u>modelo simplificado</u> creado para aprender en clase. Los números son aproximados para entender cómo funciona el ambiente y <u>no representan mediciones reales</u>.
+            </p>
+        </div>
+    </div>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 space-y-10">
+
+        <!-- SECCIÓN 1: ESCENARIO VISUAL DEL HUMEDAL Y CONTROLES -->
+        <section aria-labelledby="titulo-simulacion" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <h2 id="titulo-simulacion" class="sr-only">Panel de simulación del humedal</h2>
+
+            <!-- Columna izquierda: Representación visual SVG del Humedal (7 columnas en desktop) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border-2 border-slate-300 shadow-sm overflow-hidden">
+                <div class="bg-slate-100 px-5 py-3 border-b-2 border-slate-300 flex justify-between items-center">
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-900">Paisaje del Humedal</h3>
+                    <span id="badge-estado-general" class="px-3 py-1 rounded-lg text-base font-bold bg-emerald-100 text-emerald-950 border border-emerald-400">
+                        Estado: Equilibrado
+                    </span>
+                </div>
+
+                <!-- Ilustración SVG interactiva -->
+                <div class="relative w-full aspect-[16/10] bg-sky-200 overflow-hidden" role="img" aria-label="Dibujo interactivo del humedal que cambia según los controles">
+                    <svg id="wetland-svg" viewBox="0 0 800 500" class="w-full h-full block">
+                        <!-- Cielo -->
+                        <rect id="svg-sky" x="0" y="0" width="800" height="320" fill="#bae6fd" />
+                        
+                        <!-- Sol / Nubes -->
+                        <circle id="svg-sun" cx="680" cy="80" r="42" fill="#fde047" />
+                        <g id="svg-clouds" opacity="0.5">
+                            <path d="M120 90 Q140 60 175 75 Q205 55 230 80 Q260 85 250 110 L115 110 Q95 100 120 90 Z" fill="#ffffff" />
+                            <path d="M420 70 Q445 45 480 60 Q510 40 535 65 Q560 70 550 95 L415 95 Q395 85 420 70 Z" fill="#ffffff" />
+                        </g>
+
+                        <!-- Gotas de lluvia (dinámicas) -->
+                        <g id="svg-rain" stroke="#0284c7" stroke-width="3" stroke-linecap="round" opacity="0.5">
+                            <line x1="150" y1="130" x2="140" y2="160" />
+                            <line x1="220" y1="140" x2="210" y2="170" />
+                            <line x1="340" y1="120" x2="330" y2="150" />
+                            <line x1="460" y1="135" x2="450" y2="165" />
+                            <line x1="580" y1="125" x2="570" y2="155" />
+                            <line x1="280" y1="190" x2="270" y2="220" />
+                            <line x1="510" y1="185" x2="500" y2="215" />
+                        </g>
+
+                        <!-- Lomadas suaves del Uruguay al fondo -->
+                        <path d="M0 280 Q200 220 420 265 T800 250 L800 350 L0 350 Z" fill="#86efac" />
+                        <path d="M0 300 Q300 260 550 290 T800 280 L800 360 L0 360 Z" fill="#4ade80" />
+
+                        <!-- Campo cercano con tractor / agroquímicos -->
+                        <g id="svg-farm" transform="translate(30, 215)">
+                            <!-- Cultivo -->
+                            <rect x="0" y="35" width="150" height="35" rx="6" fill="#65a30d" />
+                            <!-- Nube de agroquímicos (cambia opacidad según slider) -->
+                            <ellipse id="svg-spray-cloud" cx="95" cy="25" rx="65" ry="22" fill="#eab308" opacity="0.3" />
+                            <!-- Tractor simple -->
+                            <rect x="45" y="18" width="38" height="22" rx="4" fill="#dc2626" />
+                            <rect x="62" y="6" width="18" height="14" rx="2" fill="#fee2e2" />
+                            <circle cx="53" cy="42" r="8" fill="#1e293b" />
+                            <circle cx="76" cy="40" r="11" fill="#1e293b" />
+                        </g>
+
+                        <!-- Cuerpo de agua del humedal (cambia nivel y color) -->
+                        <rect id="svg-water" x="0" y="310" width="800" height="190" fill="#0ea5e9" />
+                        <!-- Brillos en el agua -->
+                        <path d="M180 350 L260 350 M420 380 L530 380 M310 430 L390 430" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.4" />
+
+                        <!-- Orilla / Tierra en primer plano -->
+                        <path d="M0 440 Q180 415 330 460 L330 500 L0 500 Z" fill="#78350f" />
+                        <path d="M560 455 Q680 420 800 445 L800 500 L560 500 Z" fill="#78350f" />
+
+                        <!-- Visitantes en la orilla (cambia cantidad según slider) -->
+                        <g id="svg-visitors">
+                            <!-- Visitante 1 -->
+                            <g id="vis-1" transform="translate(65, 385)">
+                                <circle cx="12" cy="10" r="8" fill="#fef08a" stroke="#0f172a" stroke-width="2" />
+                                <rect x="4" y="20" width="16" height="26" rx="5" fill="#f97316" stroke="#0f172a" stroke-width="2" />
+                            </g>
+                            <!-- Visitante 2 -->
+                            <g id="vis-2" transform="translate(105, 390)">
+                                <circle cx="12" cy="10" r="8" fill="#fed7aa" stroke="#0f172a" stroke-width="2" />
+                                <rect x="4" y="20" width="16" height="26" rx="5" fill="#3b82f6" stroke="#0f172a" stroke-width="2" />
+                            </g>
+                            <!-- Visitante 3 -->
+                            <g id="vis-3" transform="translate(145, 395)">
+                                <circle cx="12" cy="10" r="8" fill="#fde68a" stroke="#0f172a" stroke-width="2" />
+                                <rect x="4" y="20" width="16" height="26" rx="5" fill="#a855f7" stroke="#0f172a" stroke-width="2" />
+                            </g>
+                            <!-- Visitante 4 -->
+                            <g id="vis-4" transform="translate(185, 402)">
+                                <circle cx="12" cy="10" r="8" fill="#fed7aa" stroke="#0f172a" stroke-width="2" />
+                                <rect x="4" y="20" width="16" height="26" rx="5" fill="#ec4899" stroke="#0f172a" stroke-width="2" />
+                            </g>
+                        </g>
+
+                        <!-- Plantas Nativas (Juncos, totoras y ceibos) -->
+                        <g id="svg-plants">
+                            <!-- Grupo de juncos izquierda -->
+                            <g id="plant-1" transform="translate(230, 350)">
+                                <path d="M10 90 Q5 40 0 10 M18 90 Q18 35 20 5 M26 90 Q32 45 38 15" stroke="#15803d" stroke-width="5" fill="none" stroke-linecap="round" />
+                                <ellipse cx="20" cy="18" rx="4" ry="12" fill="#713f12" />
+                            </g>
+                            <!-- Grupo de juncos centro -->
+                            <g id="plant-2" transform="translate(460, 340)">
+                                <path d="M10 80 Q2 35 -4 8 M20 80 Q20 30 22 0 M30 80 Q38 40 44 12" stroke="#16a34a" stroke-width="5" fill="none" stroke-linecap="round" />
+                                <ellipse cx="22" cy="15" rx="4" ry="12" fill="#713f12" />
+                            </g>
+                            <!-- Camalotes / Plantas flotantes -->
+                            <g id="plant-3" transform="translate(340, 365)">
+                                <ellipse cx="25" cy="12" rx="22" ry="8" fill="#22c55e" stroke="#14532d" stroke-width="2" />
+                                <circle cx="25" cy="6" r="5" fill="#c084fc" />
+                            </g>
+                            <!-- Juncos derecha -->
+                            <g id="plant-4" transform="translate(650, 365)">
+                                <path d="M10 85 Q4 40 0 12 M20 85 Q22 30 24 5 M30 85 Q36 45 42 15" stroke="#15803d" stroke-width="5" fill="none" stroke-linecap="round" />
+                            </g>
+                        </g>
+
+                        <!-- Peces Nativos (Bagres, tarariras, mojarritas) -->
+                        <g id="svg-fish">
+                            <g id="fish-1" transform="translate(270, 395)">
+                                <ellipse cx="22" cy="12" rx="18" ry="9" fill="#fb923c" stroke="#7c2d12" stroke-width="2" />
+                                <polygon points="4,12 -6,4 -6,20" fill="#fb923c" stroke="#7c2d12" stroke-width="2" />
+                                <circle cx="32" cy="10" r="2.5" fill="#0f172a" />
+                            </g>
+                            <g id="fish-2" transform="translate(410, 420)">
+                                <ellipse cx="22" cy="12" rx="16" ry="8" fill="#facc15" stroke="#713f12" stroke-width="2" />
+                                <polygon points="6,12 -4,5 -4,19" fill="#facc15" stroke="#713f12" stroke-width="2" />
+                                <circle cx="30" cy="10" r="2.5" fill="#0f172a" />
+                            </g>
+                            <g id="fish-3" transform="translate(500, 380)">
+                                <ellipse cx="20" cy="10" rx="15" ry="7" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2" />
+                                <polygon points="5,10 -4,4 -4,16" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2" />
+                                <circle cx="28" cy="8" r="2" fill="#0f172a" />
+                            </g>
+                            <g id="fish-4" transform="translate(350, 450)">
+                                <ellipse cx="20" cy="10" rx="17" ry="8" fill="#fb7185" stroke="#881337" stroke-width="2" />
+                                <polygon points="3,10 -6,4 -6,16" fill="#fb7185" stroke="#881337" stroke-width="2" />
+                                <circle cx="29" cy="8" r="2" fill="#0f172a" />
+                            </g>
+                        </g>
+
+                        <!-- Aves Nativas (Garzas, teros, chajáes) -->
+                        <g id="svg-birds" class="animate-float">
+                            <!-- Ave volando 1 -->
+                            <path id="bird-1" d="M290 160 Q305 145 320 160 Q335 145 350 160" stroke="#0f172a" stroke-width="4" fill="none" stroke-linecap="round" />
+                            <!-- Ave volando 2 -->
+                            <path id="bird-2" d="M370 130 Q385 115 400 130 Q415 115 430 130" stroke="#0f172a" stroke-width="4" fill="none" stroke-linecap="round" />
+                            <!-- Garza parada en la orilla derecha -->
+                            <g id="bird-3" transform="translate(610, 370)">
+                                <line x1="18" y1="35" x2="18" y2="65" stroke="#0f172a" stroke-width="3" />
+                                <line x1="25" y1="35" x2="25" y2="65" stroke="#0f172a" stroke-width="3" />
+                                <ellipse cx="22" cy="28" rx="14" ry="10" fill="#ffffff" stroke="#0f172a" stroke-width="2" />
+                                <path d="M12 24 Q5 10 10 2" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round" />
+                                <path d="M12 24 Q5 10 10 2" stroke="#0f172a" stroke-width="2" fill="none" />
+                                <polygon points="8,2 -4,5 8,7" fill="#f97316" />
+                            </g>
+                            <!-- Ave volando 4 -->
+                            <path id="bird-4" d="M520 175 Q532 162 545 175 Q558 162 570 175" stroke="#0f172a" stroke-width="4" fill="none" stroke-linecap="round" />
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Explicación dinámica breve de lo que pasa en el paisaje -->
+                <div class="p-5 bg-slate-50 border-t-2 border-slate-200">
+                    <p id="texto-resumen-escena" class="text-lg text-slate-900 font-medium leading-relaxed" aria-live="polite">
+                        Con lluvias moderadas, pocos agroquímicos y pocos visitantes, el humedal mantiene agua limpia y buena biodiversidad.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Columna derecha: Controles Deslizantes (5 columnas en desktop) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border-2 border-slate-300 p-6 shadow-sm space-y-6">
+                <div class="border-b-2 border-slate-200 pb-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                            Controles del Ambiente
+                        </h3>
+                        <button id="btn-reset-controles" type="button" class="bg-slate-900 text-white hover:bg-slate-700 focus:ring-4 focus:ring-blue-400 font-bold text-sm sm:text-base px-4 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+                            <span aria-hidden="true">↺</span> Volver a valores iniciales
+                        </button>
+                    </div>
+                    <p class="text-base text-slate-700 mt-2">
+                        Usá el mouse, el dedo o las flechas del teclado (<kbd class="px-2 py-0.5 bg-slate-200 border border-slate-400 rounded text-sm font-bold">←</kbd> <kbd class="px-2 py-0.5 bg-slate-200 border border-slate-400 rounded text-sm font-bold">→</kbd>) para cambiar cada factor.
+                    </p>
+                </div>
+
+                <!-- Cuadro explicativo dinámico en una frase según el último factor movido -->
+                <div role="status" aria-live="polite" class="bg-blue-50 border-2 border-blue-400 rounded-xl p-4 shadow-xs">
+                    <div class="flex items-start gap-2.5">
+                        <span class="text-xl mt-0.5" aria-hidden="true">💡</span>
+                        <div>
+                            <span class="block text-xs font-extrabold uppercase tracking-wider text-blue-900">
+                                Efecto del último cambio:
+                            </span>
+                            <p id="cuadro-efecto-factor" class="text-base sm:text-lg font-bold text-slate-900 mt-0.5 leading-snug">
+                                Mové cualquiera de los tres controles para ver en una frase qué efecto produce en el humedal.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control 1: Cantidad de lluvias -->
+                <div class="space-y-3 bg-sky-50 p-4 rounded-xl border-2 border-sky-200">
+                    <div class="flex justify-between items-center gap-2">
+                        <label for="slider-lluvias" class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <span aria-hidden="true">🌧️</span> Cantidad de lluvias
+                        </label>
+                        <output id="val-lluvias" for="slider-lluvias" class="text-base sm:text-lg font-extrabold bg-sky-900 text-white px-3 py-1 rounded-lg">
+                            50% (Normal)
+                        </output>
+                    </div>
+                    <input type="range" id="slider-lluvias" min="0" max="100" step="5" value="50" aria-describedby="desc-lluvias">
+                    <div class="flex justify-between text-sm font-bold text-slate-700">
+                        <span>0% Sequía</span>
+                        <span>50% Normal</span>
+                        <span>100% Lluvias intensas</span>
+                    </div>
+                    <p id="desc-lluvias" class="text-base text-slate-800">
+                        Aporta agua fresca al humedal. Si hay sequía o lluvias extremas, el equilibrio cambia.
+                    </p>
+                </div>
+
+                <!-- Control 2: Uso de agroquímicos -->
+                <div class="space-y-3 bg-amber-50 p-4 rounded-xl border-2 border-amber-200">
+                    <div class="flex justify-between items-center gap-2">
+                        <label for="slider-agroquimicos" class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <span aria-hidden="true">🚜</span> Agroquímicos en campos
+                        </label>
+                        <output id="val-agroquimicos" for="slider-agroquimicos" class="text-base sm:text-lg font-extrabold bg-amber-900 text-white px-3 py-1 rounded-lg">
+                            20% (Bajo)
+                        </output>
+                    </div>
+                    <input type="range" id="slider-agroquimicos" min="0" max="100" step="5" value="20" aria-describedby="desc-agroquimicos">
+                    <div class="flex justify-between text-sm font-bold text-slate-700">
+                        <span>0% Sin químicos</span>
+                        <span>50% Moderado</span>
+                        <span>100% Muy alto</span>
+                    </div>
+                    <p id="desc-agroquimicos" class="text-base text-slate-800">
+                        Sustancias usadas en cultivos cercanos que pueden llegar al agua del humedal.
+                    </p>
+                </div>
+
+                <!-- Control 3: Cantidad de visitantes -->
+                <div class="space-y-3 bg-purple-50 p-4 rounded-xl border-2 border-purple-200">
+                    <div class="flex justify-between items-center gap-2">
+                        <label for="slider-visitantes" class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <span aria-hidden="true">🥾</span> Cantidad de visitantes
+                        </label>
+                        <output id="val-visitantes" for="slider-visitantes" class="text-base sm:text-lg font-extrabold bg-purple-900 text-white px-3 py-1 rounded-lg">
+                            20% (Pocos)
+                        </output>
+                    </div>
+                    <input type="range" id="slider-visitantes" min="0" max="100" step="5" value="20" aria-describedby="desc-visitantes">
+                    <div class="flex justify-between text-sm font-bold text-slate-700">
+                        <span>0% Nadie</span>
+                        <span>50% Moderado</span>
+                        <span>100% Multitud</span>
+                    </div>
+                    <p id="desc-visitantes" class="text-base text-slate-800">
+                        Personas que pasean, hacen ruido, dejan basura o pisan la vegetación de la orilla.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: INDICADORES DE RESULTADOS (NÚMERO + TEXTO + BARRA) -->
+        <section aria-labelledby="titulo-indicadores" class="space-y-4">
+            <div>
+                <h2 id="titulo-indicadores" class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                    Resultados en el Humedal
+                </h2>
+                <p class="text-lg text-slate-700">
+                    Observá cómo cambian los números y las etiquetas de cada componente del ecosistema:
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                
+                <!-- Indicador 1: Calidad del agua -->
+                <article class="bg-white rounded-2xl border-2 border-slate-300 p-5 shadow-sm flex flex-col justify-between" aria-live="polite">
+                    <div>
+                        <div class="flex items-center gap-2 text-slate-900 mb-2">
+                            <span class="text-2xl" aria-hidden="true">💧</span>
+                            <h3 class="text-xl font-extrabold">Calidad del agua</h3>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <span id="num-agua" class="text-4xl font-extrabold text-slate-900">84</span>
+                            <span class="text-lg font-bold text-slate-700">/ 100 puntos</span>
+                        </div>
+                        <p id="txt-agua" class="mt-2 inline-block px-3 py-1 rounded-lg text-base font-extrabold bg-emerald-100 text-emerald-950 border border-emerald-500">
+                            Estado: Muy limpia
+                        </p>
+                    </div>
+                    <div class="mt-4">
+                        <div class="w-full bg-slate-200 h-4 rounded-full overflow-hidden border border-slate-400" role="progressbar" id="bar-agua-role" aria-valuenow="84" aria-valuemin="0" aria-valuemax="100" aria-label="Puntaje de calidad del agua">
+                            <div id="bar-agua" class="h-full bg-emerald-600 transition-all duration-300" style="width: 84%;"></div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Indicador 2: Presencia de aves -->
+                <article class="bg-white rounded-2xl border-2 border-slate-300 p-5 shadow-sm flex flex-col justify-between" aria-live="polite">
+                    <div>
+                        <div class="flex items-center gap-2 text-slate-900 mb-2">
+                            <span class="text-2xl" aria-hidden="true">🦩</span>
+                            <h3 class="text-xl font-extrabold">Presencia de aves</h3>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <span id="num-aves" class="text-4xl font-extrabold text-slate-900">82</span>
+                            <span class="text-lg font-bold text-slate-700">/ 100 puntos</span>
+                        </div>
+                        <p id="txt-aves" class="mt-2 inline-block px-3 py-1 rounded-lg text-base font-extrabold bg-emerald-100 text-emerald-950 border border-emerald-500">
+                            Cantidad: Abundante
+                        </p>
+                    </div>
+                    <div class="mt-4">
+                        <div class="w-full bg-slate-200 h-4 rounded-full overflow-hidden border border-slate-400" role="progressbar" id="bar-aves-role" aria-valuenow="82" aria-valuemin="0" aria-valuemax="100" aria-label="Puntaje de presencia de aves">
+                            <div id="bar-aves" class="h-full bg-emerald-600 transition-all duration-300" style="width: 82%;"></div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Indicador 3: Presencia de peces -->
+                <article class="bg-white rounded-2xl border-2 border-slate-300 p-5 shadow-sm flex flex-col justify-between" aria-live="polite">
+                    <div>
+                        <div class="flex items-center gap-2 text-slate-900 mb-2">
+                            <span class="text-2xl" aria-hidden="true">🐟</span>
+                            <h3 class="text-xl font-extrabold">Presencia de peces</h3>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <span id="num-peces" class="text-4xl font-extrabold text-slate-900">85</span>
+                            <span class="text-lg font-bold text-slate-700">/ 100 puntos</span>
+                        </div>
+                        <p id="txt-peces" class="mt-2 inline-block px-3 py-1 rounded-lg text-base font-extrabold bg-emerald-100 text-emerald-950 border border-emerald-500">
+                            Cantidad: Abundante
+                        </p>
+                    </div>
+                    <div class="mt-4">
+                        <div class="w-full bg-slate-200 h-4 rounded-full overflow-hidden border border-slate-400" role="progressbar" id="bar-peces-role" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100" aria-label="Puntaje de presencia de peces">
+                            <div id="bar-peces" class="h-full bg-emerald-600 transition-all duration-300" style="width: 85%;"></div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Indicador 4: Plantas nativas -->
+                <article class="bg-white rounded-2xl border-2 border-slate-300 p-5 shadow-sm flex flex-col justify-between" aria-live="polite">
+                    <div>
+                        <div class="flex items-center gap-2 text-slate-900 mb-2">
+                            <span class="text-2xl" aria-hidden="true">🌿</span>
+                            <h3 class="text-xl font-extrabold">Plantas nativas</h3>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <span id="num-plantas" class="text-4xl font-extrabold text-slate-900">86</span>
+                            <span class="text-lg font-bold text-slate-700">/ 100 puntos</span>
+                        </div>
+                        <p id="txt-plantas" class="mt-2 inline-block px-3 py-1 rounded-lg text-base font-extrabold bg-emerald-100 text-emerald-950 border border-emerald-500">
+                            Cantidad: Abundante
+                        </p>
+                    </div>
+                    <div class="mt-4">
+                        <div class="w-full bg-slate-200 h-4 rounded-full overflow-hidden border border-slate-400" role="progressbar" id="bar-plantas-role" aria-valuenow="86" aria-valuemin="0" aria-valuemax="100" aria-label="Puntaje de plantas nativas">
+                            <div id="bar-plantas" class="h-full bg-emerald-600 transition-all duration-300" style="width: 86%;"></div>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: PREGUNTAS DE ANÁLISIS PARA EL ESTUDIANTE -->
+        <section aria-labelledby="titulo-preguntas" class="bg-white rounded-2xl border-2 border-slate-300 p-6 sm:p-8 shadow-sm space-y-8">
+            <div class="border-b-2 border-slate-200 pb-4">
+                <h2 id="titulo-preguntas" class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                    Actividad de Reflexión
+                </h2>
+                <p class="text-lg text-slate-700 mt-1">
+                    Probá distintas combinaciones en el simulador y respondé con tus palabras qué pasó y por qué creés que ocurrió.
+                </p>
+            </div>
+
+            <!-- Campo opcional para nombre del estudiante -->
+            <div class="max-w-md">
+                <label for="student-name" class="block text-lg font-bold text-slate-900 mb-2">
+                    Tu nombre y grupo (opcional):
+                </label>
+                <input type="text" id="student-name" placeholder="Ej: Sofía Pérez - 7º B" class="w-full text-lg p-3 rounded-xl border-2 border-slate-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-200 outline-none">
+            </div>
+
+            <!-- Pregunta 1 -->
+            <div class="space-y-3">
+                <label for="pregunta-1" class="block text-xl font-bold text-slate-900 leading-snug">
+                    1. Subí el control de <span class="underline decoration-amber-500 decoration-4">agroquímicos en campos</span> al máximo (100%) y dejá las lluvias en 50%. ¿Qué cambió en la calidad del agua y en los peces? Explicá por qué creés que pasa eso.
+                </label>
+                <textarea id="pregunta-1" rows="4" placeholder="Escribí acá qué observaste que cambió y por qué..." class="w-full text-lg p-4 rounded-xl border-2 border-slate-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-200 outline-none leading-relaxed"></textarea>
+            </div>
+
+            <!-- Pregunta 2 -->
+            <div class="space-y-3">
+                <label for="pregunta-2" class="block text-xl font-bold text-slate-900 leading-snug">
+                    2. Ahora poné los agroquímicos en 0%, pero aumentá mucho la <span class="underline decoration-purple-500 decoration-4">cantidad de visitantes</span> (90% o 100%). ¿Qué seres vivos se ven más afectados? ¿Por qué ocurre este cambio aunque no haya químicos?
+                </label>
+                <textarea id="pregunta-2" rows="4" placeholder="Escribí acá qué cambió en las aves y plantas y por qué..." class="w-full text-lg p-4 rounded-xl border-2 border-slate-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-200 outline-none leading-relaxed"></textarea>
+            </div>
+
+            <!-- Pregunta 3 -->
+            <div class="space-y-3">
+                <label for="pregunta-3" class="block text-xl font-bold text-slate-900 leading-snug">
+                    3. Probá qué pasa cuando hay <span class="underline decoration-sky-500 decoration-4">sequía (lluvias en 0%)</span> y hay uso alto de agroquímicos (80%). ¿Qué cambió en todo el humedal y por qué la falta de lluvia empeora la situación?
+                </label>
+                <textarea id="pregunta-3" rows="4" placeholder="Escribí acá tu explicación sobre la sequía y los agroquímicos..." class="w-full text-lg p-4 rounded-xl border-2 border-slate-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-200 outline-none leading-relaxed"></textarea>
+            </div>
+
+            <!-- Botones para copiar o descargar respuestas -->
+            <div class="pt-4 border-t-2 border-slate-200 flex flex-wrap items-center gap-4">
+                <button id="btn-copiar" type="button" class="bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 text-white font-bold text-lg px-6 py-3.5 rounded-xl shadow transition flex items-center gap-2">
+                    <span aria-hidden="true">📋</span> Copiar mis respuestas para entregar
+                </button>
+                <button id="btn-descargar" type="button" class="bg-slate-800 hover:bg-slate-900 focus:ring-4 focus:ring-slate-400 text-white font-bold text-lg px-6 py-3.5 rounded-xl shadow transition flex items-center gap-2">
+                    <span aria-hidden="true">💾</span> Guardar como archivo de texto (.txt)
+                </button>
+            </div>
+
+            <!-- Mensaje de confirmación accesible (sin usar alert) -->
+            <div id="feedback-box" role="status" aria-live="polite" class="hidden p-4 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-emerald-950 text-lg font-bold">
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="max-w-5xl mx-auto px-4 sm:px-8 py-8 text-center text-slate-700 text-base">
+        <p>Recurso educativo interactivo para Ciencias del Ambiente (7º Grado - Uruguay). Recordá que es un modelo simplificado con fines didácticos.</p>
+    </footer>
+
+    <script>
+        // Referencias a los controles deslizantes
+        const sliderLluvias = document.getElementById('slider-lluvias');
+        const sliderAgroquimicos = document.getElementById('slider-agroquimicos');
+        const sliderVisitantes = document.getElementById('slider-visitantes');
+
+        // Referencias a las etiquetas de valor de los controles
+        const valLluvias = document.getElementById('val-lluvias');
+        const valAgroquimicos = document.getElementById('val-agroquimicos');
+        const valVisitantes = document.getElementById('val-visitantes');
+
+        // Referencias a los indicadores numéricos, textuales y barras
+        const indicators = {
+            agua: {
+                num: document.getElementById('num-agua'),
+                txt: document.getElementById('txt-agua'),
+                bar: document.getElementById('bar-agua'),
+                role: document.getElementById('bar-agua-role')
+            },
+            aves: {
+                num: document.getElementById('num-aves'),
+                txt: document.getElementById('txt-aves'),
+                bar: document.getElementById('bar-aves'),
+                role: document.getElementById('bar-aves-role')
+            },
+            peces: {
+                num: document.getElementById('num-peces'),
+                txt: document.getElementById('txt-peces'),
+                bar: document.getElementById('bar-peces'),
+                role: document.getElementById('bar-peces-role')
+            },
+            plantas: {
+                num: document.getElementById('num-plantas'),
+                txt: document.getElementById('txt-plantas'),
+                bar: document.getElementById('bar-plantas'),
+                role: document.getElementById('bar-plantas-role')
+            }
+        };
+
+        // Referencias a elementos visuales del SVG
+        const svgRain = document.getElementById('svg-rain');
+        const svgWater = document.getElementById('svg-water');
+        const svgSky = document.getElementById('svg-sky');
+        const svgSprayCloud = document.getElementById('svg-spray-cloud');
+        const badgeEstado = document.getElementById('badge-estado-general');
+        const textoResumen = document.getElementById('texto-resumen-escena');
+        const cuadroEfectoFactor = document.getElementById('cuadro-efecto-factor');
+
+        // Función auxiliar para limitar valores entre 0 y 100
+        function clamp(val, min = 0, max = 100) {
+            return Math.max(min, Math.min(max, Math.round(val)));
+        }
+
+        // Clasifica el nivel de lluvias en texto claro
+        function getTextoLluvias(val) {
+            if (val <= 20) return `${val}% (Sequía)`;
+            if (val <= 40) return `${val}% (Escasas)`;
+            if (val <= 70) return `${val}% (Normal)`;
+            if (val <= 85) return `${val}% (Abundantes)`;
+            return `${val}% (Muy intensas)`;
+        }
+
+        // Clasifica agroquímicos y visitantes en texto claro
+        function getTextoNivel(val, tipo) {
+            if (val === 0) return tipo === 'vis' ? '0% (Ninguno)' : '0% (Nulo)';
+            if (val <= 30) return tipo === 'vis' ? `${val}% (Pocos)` : `${val}% (Bajo)`;
+            if (val <= 65) return `${val}% (Moderado)`;
+            if (val <= 85) return `${val}% (Alto)`;
+            return `${val}% (Muy alto)`;
+        }
+
+        // Devuelve etiqueta de texto y clases de alto contraste según el puntaje (0-100)
+        function getEstadoIndicador(score, esAgua = false) {
+            if (score >= 75) {
+                return {
+                    label: esAgua ? 'Estado: Muy limpia' : 'Cantidad: Abundante',
+                    badgeClass: 'mt-2 inline-block px-3 py-1 rounded-lg text-base font-extrabold bg-emerald-100 text-emerald-950 border border-emerald-500',
+                    barClass: 'h-full bg-emerald-600 transition-all duration-300'
+                };
+            }
+            if (score >= 45) {
+                return {
+                    label: esAgua ? 'Estado: Algo turbia' : 'Cantidad: Moderada',
+                    badgeClass: 'mt-2 inline-block px-3 py-1 rounded-lg text-base font-extrabold bg-amber-100 text-amber-950 border border-amber-500',
+                    barClass: 'h-full bg-amber-500 transition-all duration-300'
+                };
+            }
+            return {
+                label: esAgua ? 'Estado: Contaminada' : 'Cantidad: Escasa',
+                badgeClass: 'mt-2 inline-block px-3 py-1 rounded-lg text-base font-extrabold bg-rose-100 text-rose-950 border border-rose-600',
+                barClass: 'h-full bg-rose-600 transition-all duration-300'
+            };
+        }
+
+        // Actualiza una tarjeta individual de indicador
+        function actualizarTarjeta(key, score, esAgua = false) {
+            const ind = indicators[key];
+            const estado = getEstadoIndicador(score, esAgua);
+            ind.num.textContent = score;
+            ind.txt.textContent = estado.label;
+            ind.txt.className = estado.badgeClass;
+            ind.bar.style.width = `${score}%`;
+            ind.bar.className = estado.barClass;
+            ind.role.setAttribute('aria-valuenow', score);
+        }
+
+        // Actualiza la frase explicativa del último factor movido
+        function actualizarExplicacionFactor(factor) {
+            if (!factor) return;
+
+            const lluvias = parseInt(sliderLluvias.value, 10);
+            const agroquimicos = parseInt(sliderAgroquimicos.value, 10);
+            const visitantes = parseInt(sliderVisitantes.value, 10);
+
+            if (factor === 'lluvias') {
+                if (lluvias <= 20) {
+                    cuadroEfectoFactor.textContent = 'Al bajar mucho las lluvias (sequía), disminuye el agua del humedal, se concentran los contaminantes y sufren las plantas y los peces.';
+                } else if (lluvias >= 80) {
+                    cuadroEfectoFactor.textContent = 'Al aumentar mucho las lluvias, sube el nivel del agua pero la corriente arrastra más sustancias desde los campos vecinos.';
+                } else {
+                    cuadroEfectoFactor.textContent = 'Al mantener lluvias normales, el humedal conserva un nivel de agua equilibrado para que vivan plantas, peces y aves.';
+                }
+            } else if (factor === 'agroquimicos') {
+                if (agroquimicos === 0) {
+                    cuadroEfectoFactor.textContent = 'Al eliminar los agroquímicos, el agua se mantiene libre de sustancias tóxicas y los peces pueden vivir sanos.';
+                } else if (agroquimicos <= 45) {
+                    cuadroEfectoFactor.textContent = 'Un uso bajo de agroquímicos provoca un impacto leve, aunque siempre llega algo de contaminación al agua.';
+                } else {
+                    cuadroEfectoFactor.textContent = 'Al aumentar los agroquímicos, estas sustancias llegan al humedal, contaminan el agua y reducen la cantidad de peces y plantas.';
+                }
+            } else if (factor === 'visitantes') {
+                if (visitantes <= 15) {
+                    cuadroEfectoFactor.textContent = 'Con pocos visitantes o ninguno, el humedal permanece tranquilo y las aves pueden alimentarse y anidar sin miedo.';
+                } else if (visitantes <= 55) {
+                    cuadroEfectoFactor.textContent = 'Una cantidad moderada de visitantes genera algo de ruido y pisoteo en la orilla, alejando a las aves más sensibles.';
+                } else {
+                    cuadroEfectoFactor.textContent = 'Al haber muchos visitantes, el ruido, la basura y el pisoteo dañan las plantas de la orilla y espantan a las aves.';
+                }
+            }
+        }
+
+        // Lógica principal del modelo simplificado del humedal
+        function actualizarSimulacion(factorModificado = null) {
+            const lluvias = parseInt(sliderLluvias.value, 10);
+            const agroquimicos = parseInt(sliderAgroquimicos.value, 10);
+            const visitantes = parseInt(sliderVisitantes.value, 10);
+
+            if (factorModificado) {
+                actualizarExplicacionFactor(factorModificado);
+            }
+
+            // Actualizar etiquetas de los controles
+            valLluvias.textContent = getTextoLluvias(lluvias);
+            valAgroquimicos.textContent = getTextoNivel(agroquimicos, 'agro');
+            valVisitantes.textContent = getTextoNivel(visitantes, 'vis');
+
+            // --- CÁLCULOS DEL MODELO SIMPLIFICADO ---
+            // 1. Calidad del agua:
+            // Base 95. Agroquímicos reducen fuertemente. Visitantes aportan basura/sedimentos.
+            // Lluvias: Si hay sequía (<40), se concentran contaminantes. Si llueve mucho (>75) con agroquímicos, se arrastran más químicos al agua.
+            let factorDilucion = 1.0;
+            if (lluvias < 30) {
+                factorDilucion = 1.25; // Sequía concentra contaminantes
+            } else if (lluvias > 75 && agroquimicos > 30) {
+                factorDilucion = 1.2; // Escorrentía por lluvias intensas arrastra más agroquímicos
+            }
+
+            let efectoSequiaAgua = lluvias < 35 ? (35 - lluvias) * 0.6 : 0;
+            let calidadAgua = clamp(
+                98 - (agroquimicos * 0.68 * factorDilucion) - (visitantes * 0.15) - efectoSequiaAgua
+            );
+
+            // 2. Plantas nativas:
+            // Necesitan agua (sufren con sequía), sufren pisoteo de visitantes y exceso de químicos.
+            let efectoLluviaPlantas = lluvias < 45 ? (45 - lluvias) * 0.9 : (lluvias > 90 ? (lluvias - 90) * 0.4 : 0);
+            let plantasNativas = clamp(
+                98 - efectoLluviaPlantas - (visitantes * 0.45) - (agroquimicos * 0.25)
+            );
+
+            // 3. Peces:
+            // Dependen directamente de la calidad del agua, del nivel de agua (lluvias) y del refugio de plantas.
+            let efectoSequiaPeces = lluvias < 40 ? (40 - lluvias) * 1.1 : 0;
+            let presenciaPeces = clamp(
+                (calidadAgua * 0.65) + (plantasNativas * 0.25) + 12 - efectoSequiaPeces
+            );
+
+            // 4. Aves:
+            // Muy sensibles al ruido/presencia de visitantes, necesitan peces y plantas para alimentarse y anidar.
+            let presenciaAves = clamp(
+                (plantasNativas * 0.35) + (presenciaPeces * 0.35) + 32 - (visitantes * 0.55)
+            );
+
+            // Actualizar tarjetas de resultados
+            actualizarTarjeta('agua', calidadAgua, true);
+            actualizarTarjeta('aves', presenciaAves, false);
+            actualizarTarjeta('peces', presenciaPeces, false);
+            actualizarTarjeta('plantas', plantasNativas, false);
+
+            // --- ACTUALIZACIÓN VISUAL DEL SVG ---
+            // Lluvia y cielo
+            svgRain.style.opacity = lluvias > 25 ? (lluvias / 100) : 0;
+            svgSky.setAttribute('fill', lluvias > 70 ? '#94a3b8' : (lluvias < 25 ? '#fef08a' : '#bae6fd'));
+
+            // Nivel y color del agua
+            // Más lluvia = agua sube un poco (y menor = 295, y mayor = 345)
+            const waterY = 345 - (lluvias * 0.5);
+            const waterHeight = 500 - waterY;
+            svgWater.setAttribute('y', waterY);
+            svgWater.setAttribute('height', waterHeight);
+
+            if (calidadAgua >= 70) {
+                svgWater.setAttribute('fill', '#0284c7'); // Azul limpio
+            } else if (calidadAgua >= 40) {
+                svgWater.setAttribute('fill', '#4d7c0f'); // Verdoso / turbio
+            } else {
+                svgWater.setAttribute('fill', '#713f12'); // Marrón contaminado
+            }
+
+            // Nube de agroquímicos
+            svgSprayCloud.style.opacity = agroquimicos / 110;
+
+            // Mostrar/ocultar visitantes según el slider
+            document.getElementById('vis-1').style.opacity = visitantes >= 10 ? 1 : 0;
+            document.getElementById('vis-2').style.opacity = visitantes >= 35 ? 1 : 0;
+            document.getElementById('vis-3').style.opacity = visitantes >= 65 ? 1 : 0;
+            document.getElementById('vis-4').style.opacity = visitantes >= 85 ? 1 : 0;
+
+            // Mostrar/ocultar plantas según puntaje
+            document.getElementById('plant-1').style.opacity = plantasNativas >= 20 ? 1 : 0.2;
+            document.getElementById('plant-2').style.opacity = plantasNativas >= 45 ? 1 : 0;
+            document.getElementById('plant-3').style.opacity = plantasNativas >= 65 ? 1 : 0;
+            document.getElementById('plant-4').style.opacity = plantasNativas >= 80 ? 1 : 0;
+
+            // Mostrar/ocultar peces según puntaje
+            document.getElementById('fish-1').style.opacity = presenciaPeces >= 20 ? 1 : 0;
+            document.getElementById('fish-2').style.opacity = presenciaPeces >= 45 ? 1 : 0;
+            document.getElementById('fish-3').style.opacity = presenciaPeces >= 65 ? 1 : 0;
+            document.getElementById('fish-4').style.opacity = presenciaPeces >= 80 ? 1 : 0;
+
+            // Mostrar/ocultar aves según puntaje
+            document.getElementById('bird-1').style.opacity = presenciaAves >= 20 ? 1 : 0;
+            document.getElementById('bird-3').style.opacity = presenciaAves >= 45 ? 1 : 0;
+            document.getElementById('bird-2').style.opacity = presenciaAves >= 65 ? 1 : 0;
+            document.getElementById('bird-4').style.opacity = presenciaAves >= 80 ? 1 : 0;
+
+            // Actualizar estado general y texto descriptivo
+            const promedio = Math.round((calidadAgua + presenciaAves + presenciaPeces + plantasNativas) / 4);
+            if (promedio >= 75) {
+                badgeEstado.textContent = 'Estado: Saludable';
+                badgeEstado.className = 'px-3 py-1 rounded-lg text-base font-bold bg-emerald-100 text-emerald-950 border border-emerald-500';
+            } else if (promedio >= 50) {
+                badgeEstado.textContent = 'Estado: Alterado';
+                badgeEstado.className = 'px-3 py-1 rounded-lg text-base font-bold bg-amber-100 text-amber-950 border border-amber-500';
+            } else {
+                badgeEstado.textContent = 'Estado: En peligro';
+                badgeEstado.className = 'px-3 py-1 rounded-lg text-base font-bold bg-rose-100 text-rose-950 border border-rose-600';
+            }
+
+            // Generar frase explicativa dinámica
+            let frases = [];
+            if (lluvias <= 20) frases.push('Hay sequía y el nivel de agua bajó mucho.');
+            else if (lluvias >= 85) frases.push('Las lluvias son muy intensas y arrastran sustancias al humedal.');
+
+            if (agroquimicos >= 65) frases.push('El uso alto de agroquímicos contamina el agua y afecta a los peces.');
+            if (visitantes >= 65) frases.push('Muchos visitantes espantan a las aves y dañan las plantas de la orilla.');
+
+            if (frases.length === 0) {
+                textoResumen.textContent = 'Las condiciones son favorables: el agua se mantiene limpia y permite la vida de plantas, peces y aves nativas.';
+            } else {
+                textoResumen.textContent = frases.join(' ');
+            }
+        }
+
+        // Eventos de los sliders
+        sliderLluvias.addEventListener('input', () => actualizarSimulacion('lluvias'));
+        sliderAgroquimicos.addEventListener('input', () => actualizarSimulacion('agroquimicos'));
+        sliderVisitantes.addEventListener('input', () => actualizarSimulacion('visitantes'));
+
+        // Función compartida para reiniciar valores iniciales
+        function reiniciarValoresIniciales() {
+            sliderLluvias.value = 50;
+            sliderAgroquimicos.value = 20;
+            sliderVisitantes.value = 20;
+            cuadroEfectoFactor.textContent = 'Valores iniciales restaurados: mové cualquiera de los controles para ver qué efecto produce en el humedal.';
+            actualizarSimulacion();
+            mostrarMensaje('Se volvieron los controles a sus valores iniciales.');
+        }
+
+        // Botones reiniciar (encabezado y panel de controles)
+        document.getElementById('btn-reset').addEventListener('click', reiniciarValoresIniciales);
+        document.getElementById('btn-reset-controles').addEventListener('click', reiniciarValoresIniciales);
+
+        // Mostrar mensaje de retroalimentación sin usar alert()
+        function mostrarMensaje(texto) {
+            const box = document.getElementById('feedback-box');
+            box.textContent = texto;
+            box.classList.remove('hidden');
+            setTimeout(() => {
+                box.classList.add('hidden');
+            }, 6000);
+        }
+
+        // Recopilar respuestas de los estudiantes
+        function obtenerTextoRespuestas() {
+            const nombre = document.getElementById('student-name').value.trim() || 'Sin nombre';
+            const r1 = document.getElementById('pregunta-1').value.trim() || '(Sin responder)';
+            const r2 = document.getElementById('pregunta-2').value.trim() || '(Sin responder)';
+            const r3 = document.getElementById('pregunta-3').value.trim() || '(Sin responder)';
+
+            return `ACTIVIDAD: HUMEDALES DEL URUGUAY (7º GRADO)
+Estudiante: ${nombre}
+--------------------------------------------------
+
+1. Agroquímicos al 100% y lluvias al 50% (Calidad del agua y peces):
+${r1}
+
+2. Agroquímicos al 0% y visitantes al 90%-100% (Seres vivos afectados):
+${r2}
+
+3. Sequía (lluvias al 0%) y agroquímicos altos al 80%:
+${r3}
+`;
+        }
+
+        // Copiar al portapapeles usando método compatible con iframes
+        document.getElementById('btn-copiar').addEventListener('click', () => {
+            const texto = obtenerTextoRespuestas();
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = texto;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            try {
+                document.execCommand('copy');
+                mostrarMensaje('¡Listo! Tus respuestas se copiaron. Ahora podés pegarlas en tu documento o plataforma de clase.');
+            } catch (err) {
+                mostrarMensaje('No se pudo copiar automáticamente. Probá con el botón "Guardar como archivo de texto".');
+            }
+            document.body.removeChild(tempTextArea);
+        });
+
+        // Descargar respuestas como archivo .txt
+        document.getElementById('btn-descargar').addEventListener('click', () => {
+            const texto = obtenerTextoRespuestas();
+            const blob = new Blob([texto], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'respuestas_humedal_uruguay.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            mostrarMensaje('¡Archivo descargado! Revisá tu carpeta de Descargas.');
+        });
+
+        // Inicializar al cargar la página
+        window.addEventListener('DOMContentLoaded', actualizarSimulacion);
+    </script>
+</body>
+</html>

@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador de asistente de IA para docentes - Módulo 5</title>
+<meta name="claude:search" content="Simulador guiado que imita la pantalla de un asistente de IA para que docentes practiquen sin riesgo. Tiene cuatro recorridos: conversar y repreguntar, crear y usar una habilidad, crear y revisar una actividad interactiva con Canvas, y pedidos para copiar. Incluye una guía lateral amarilla que señala cada paso.">
+<style>
+:root{--bg:#fff;--side:#f0f4f9;--ink:#1f1f1f;--muted:#5f6368;--line:#dadce0;--pill:#e9eef6;--blue:#0b57d0;--guide:#fff8e1;--gline:#f2c94c;--hl:#f9ab00;--ok:#137333;--okbg:#e6f4ea;--warn:#b06000;--warnbg:#fef7e0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 "Google Sans",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.banner{background:#174ea6;color:#fff;padding:7px 14px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner b{background:#fff;color:#174ea6;border-radius:4px;padding:1px 7px;font-size:12px}
+.banner .sp{flex:1}
+.banner button{color:#fff;border:1px solid #fff8;border-radius:16px;padding:3px 12px}
+.app{flex:1;display:flex;min-height:0}
+/* sidebar */
+.side{width:270px;background:var(--side);padding:12px 8px;display:flex;flex-direction:column;gap:2px;overflow:auto;flex:none}
+.side .brand{display:flex;align-items:center;gap:8px;font-size:20px;padding:6px 10px 14px}
+.brand .dot{width:22px;height:22px;border-radius:50%;background:conic-gradient(#8ab4f8,#c58af9,#81c995,#8ab4f8)}
+.nav{display:flex;align-items:center;gap:12px;padding:7px 12px;border-radius:18px;text-align:left;width:100%}
+.nav:hover{background:#dde3ea}.nav.on{background:#d3e3fd;font-weight:600}
+.nav svg,.ico{width:18px;height:18px;flex:none}
+.side h3{font-size:13px;color:var(--muted);font-weight:500;margin:14px 12px 4px}
+.chats .nav{font-size:14px}
+.user{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px 12px}
+.ava{width:30px;height:30px;border-radius:50%;background:#c2e7ff;display:grid;place-items:center;font-weight:700;color:#174ea6}
+/* main */
+main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.view{flex:1;overflow:auto;padding:24px 28px 160px}
+.hello{text-align:center;font-size:34px;margin:16vh 0 28px;font-weight:400}
+.wrap{max-width:900px;margin:0 auto}
+.composer{position:absolute;left:0;right:0;bottom:0;padding:10px 28px 8px;background:linear-gradient(#fff0,#fff 30%)}
+.composer.center{position:static;background:none;padding:0}
+.box{max-width:760px;margin:0 auto;border:1px solid var(--line);border-radius:28px;background:#fff;box-shadow:0 1px 6px #0001;padding:8px 10px 8px 14px;position:relative}
+.box textarea{width:100%;border:0;resize:none;outline:none;min-height:26px;max-height:160px;padding:8px 4px;background:none;line-height:1.4}
+.box .row{display:flex;align-items:center;gap:6px}
+.box .row .sp{flex:1}
+.ibtn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center}
+.ibtn:hover{background:#f1f3f4}
+.send{background:#d3e3fd}.send:disabled{opacity:.35}
+.model{padding:6px 12px;border-radius:18px;display:flex;gap:4px;align-items:center}.model:hover{background:#f1f3f4}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--pill);border-radius:16px;padding:5px 12px;font-size:14px}
+.chip button{font-size:16px;line-height:1}
+.modes{display:flex;justify-content:center;gap:6px;margin-top:12px}
+.modes span{padding:6px 14px;border-radius:18px}.modes .on{background:#fff;border:1px solid var(--line)}
+.disc{text-align:center;font-size:12px;color:var(--muted);margin-top:6px}
+.menu{position:absolute;background:#fff;border-radius:14px;box-shadow:0 4px 18px #0003;padding:6px;z-index:30;min-width:220px}
+.menu button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:8px 12px;border-radius:8px}
+.menu button:hover,.menu button:focus{background:#f1f3f4}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+.menu small{display:block;color:var(--muted)}
+.msg-u{display:flex;justify-content:flex-end;margin:18px 0}
+.msg-u div{background:#e9eef6;border-radius:22px 6px 22px 22px;padding:12px 18px;max-width:72%;white-space:pre-wrap}
+.msg-a{margin:18px 0}
+.msg-a h2{font-size:20px;font-weight:500;margin:18px 0 8px}
+.msg-a blockquote{margin:0}.msg-a li p{margin:4px 0}
+.acts{display:flex;gap:4px;margin-top:6px}
+.acts button{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;position:relative}
+.acts button:hover{background:#f1f3f4}
+.tip{position:absolute;top:38px;left:50%;transform:translateX(-50%);background:#1f1f1f;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;display:none;z-index:5}
+.acts button:hover .tip,.acts button:focus .tip{display:block}
+.img-ph{border:2px dashed #b9c3cf;border-radius:14px;padding:22px;text-align:center;color:var(--muted);margin:12px 0;background:#f8fafd}
+.sugg{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.sugg span{background:#f0f4f9;border-radius:14px;padding:12px;font-size:14px;max-width:220px}
+/* canvas */
+.cv{border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:14px 0;background:#fff}
+.cv.full{position:fixed;inset:0;z-index:40;border-radius:0;display:flex;flex-direction:column}
+.cvh{display:flex;align-items:center;gap:2px;padding:6px 10px;border-bottom:1px solid var(--line);position:relative;font-size:14px}.cvh .ibtn{width:34px;height:34px}
+.cvh .t{font-weight:500;max-width:200px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:6px}
+.seg{display:flex;background:#f1f3f4;border-radius:18px;padding:3px}
+.seg button{padding:5px 12px;border-radius:15px}.seg .on{background:#fff;box-shadow:0 1px 2px #0002}
+.pillb{border:1px solid var(--line);border-radius:18px;padding:5px 12px;display:flex;gap:6px;align-items:center}
+.cv iframe{width:100%;height:560px;border:0;display:block;background:#fff}
+.cv.full iframe,.cv.full pre{flex:1;height:auto}
+.cv pre{margin:0;height:560px;overflow:auto;background:#1e1e1e;color:#d4d4d4;padding:14px;font-size:12px}
+/* skills */
+.tabs{display:flex;gap:8px;justify-content:center;margin-bottom:30px}
+.tabs button{padding:8px 16px;border-radius:18px}.tabs .on{background:#e9eef6}
+.sk-head{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.sk-head h1{font-size:26px;font-weight:400;margin:0}
+.sk-head p{color:var(--muted);margin:4px 0 0;max-width:300px}
+.search{border:1px solid var(--line);border-radius:22px;padding:8px 14px;min-width:200px;color:var(--muted)}
+.sk-list{display:grid;grid-template-columns:1fr 1fr;gap:18px 30px;margin-top:10px}
+.sk{display:flex;gap:12px;align-items:center}
+.sk .ic{width:36px;height:36px;border-radius:50%;background:#f1f3f4;display:grid;place-items:center;flex:none}
+.sk b{font-weight:500;display:block}.sk small{color:var(--muted)}
+.form{border:1px solid #eee;border-radius:24px;padding:18px 22px;background:#fff}
+.form label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+.form input,.form textarea{width:100%;border:1px solid #747775;border-radius:12px;padding:12px;outline:none}
+.form textarea{min-height:90px;resize:vertical}
+.btnp{background:#d3e3fd;color:#041e49;border-radius:18px;padding:8px 18px;font-weight:500}
+.btns{background:#f1f3f4;border-radius:18px;padding:8px 18px}
+.slash{bottom:100%;left:10px;margin-bottom:6px}
+.dlg{position:fixed;inset:0;background:#0006;display:grid;place-items:center;z-index:50}
+.dlg>div{background:#fff;border-radius:24px;padding:22px 26px;max-width:520px;width:92%}
+.dlg .lnk{display:flex;align-items:center;gap:10px;background:#f1f3f4;border-radius:28px;padding:8px 8px 8px 18px;margin:12px 0}
+.dlg .lnk span{flex:1;text-decoration:underline}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1f1f1f;color:#fff;padding:10px 18px;border-radius:8px;z-index:60;max-width:90%}
+/* guide */
+.guide{width:360px;flex:none;background:var(--guide);border-left:3px solid var(--gline);display:flex;flex-direction:column;min-height:0}
+.guide.closed{display:none}
+.g-top{padding:12px 16px;border-bottom:1px solid var(--gline);display:flex;align-items:center;gap:8px}
+.g-top h2{font-size:16px;margin:0;flex:1}
+.g-body{padding:14px 16px;overflow:auto;flex:1}
+.g-body h3{font-size:17px;margin:0 0 8px}
+.g-body p{margin:6px 0}
+.g-prog{font-size:12px;color:var(--warn);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.g-card{background:#fff;border:1px solid #f0d78a;border-radius:12px;padding:10px 12px;margin:10px 0}
+.g-card.ok{background:var(--okbg);border-color:#a8dab5}
+.g-card.warn{background:#fff;border-color:#f29900}
+.g-btn{background:#7a4c00;color:#fff;border-radius:18px;padding:7px 14px;font-weight:600;margin:4px 4px 0 0}
+.g-btn.alt{background:#fff;color:#7a4c00;border:1px solid #7a4c00}
+.g-copy{display:block;background:#fff;border:1px dashed #c69100;border-radius:10px;padding:8px 10px;font-size:13px;margin:6px 0;white-space:pre-wrap}
+.parts{display:grid;gap:6px;margin:8px 0}
+.part{display:flex;gap:8px;align-items:flex-start;background:#fff;border-radius:10px;padding:6px 9px;border-left:5px solid #ccc;font-size:14px}
+.part.y{border-color:#1e8e3e}.part.n{border-color:#d93025}
+.part b{min-width:72px}
+.bld label{display:block;font-weight:600;font-size:13px;margin-top:8px}
+.bld textarea{width:100%;border:1px solid #c69100;border-radius:8px;padding:6px 8px;min-height:48px;font-size:14px}
+.bld small{color:#6b5300;display:block}
+.g-note{background:#fff;border-radius:10px;padding:7px 9px;margin:5px 0;border:1px solid #eee}.opt{display:flex;gap:8px;align-items:flex-start;background:#fff;border-radius:10px;padding:7px 9px;margin:5px 0;border:1px solid #eee}
+.hl{outline:3px solid var(--hl)!important;outline-offset:3px;animation:pulse 1.4s infinite;border-radius:14px}
+@keyframes pulse{50%{outline-color:#f9ab0040}}
+.card4{display:block;width:100%;text-align:left;background:#fff;border:1px solid #f0d78a;border-radius:12px;padding:10px 12px;margin:8px 0}
+.card4 b{display:block}
+#co{position:fixed;z-index:70;background:#fbbc04;color:#1f1f1f;font-weight:700;font-size:15px;padding:8px 14px;border-radius:12px;box-shadow:0 4px 14px #0004;pointer-events:none;display:none;max-width:260px;animation:bob 1.6s ease-in-out infinite}
+#co::after{content:"";position:absolute;width:0;height:0;border:10px solid transparent}
+#co.top::after{top:100%;left:var(--ax);margin-left:-10px;border-top-color:#fbbc04}
+#co.bottom::after{bottom:100%;left:var(--ax);margin-left:-10px;border-bottom-color:#fbbc04}
+#co.left::after{left:100%;top:50%;margin-top:-10px;border-left-color:#fbbc04}
+#co.right::after{right:100%;top:50%;margin-top:-10px;border-right-color:#fbbc04}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.gen{display:flex;align-items:center;gap:12px;color:var(--muted);margin:18px 0}
+.spark{width:26px;height:26px;border-radius:50%;background:conic-gradient(#8ab4f8,#c58af9,#81c995,#8ab4f8);animation:spin 1.2s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{width:220px;height:6px;background:#e8eaed;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#8ab4f8;animation:fill 3s ease-out forwards}
+@keyframes fill{to{width:100%}}
+.hid{opacity:0;transform:translateY(6px)}.msg-a>*,.msg-a li{transition:opacity .35s,transform .35s}
+.cell{margin:14px auto;max-width:560px;text-align:center}.cell svg{width:100%;height:auto;border-radius:16px;background:#fff;border:1px solid #e8eaed}
+.cell p{font-style:italic;font-size:14px;color:#3c4043;margin:6px 0 0}.cell small{color:var(--muted)}
+.kick{text-align:center;color:var(--muted);font-size:14px;margin:6vh 0 0}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 26px}
+.pk{text-align:left;background:#f0f4f9;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;border:2px solid transparent}
+.pk:hover,.pk:focus-visible{border-color:#8ab4f8;background:#e8f0fe}
+.pk em{font-style:normal;font-size:12px;font-weight:700;color:#0b57d0}.pk b{font-size:16px;font-weight:500}.pk span{font-size:14px;color:#444746}
+@media(max-width:600px){.pick{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){.side{display:none}}
+@media(max-width:820px){.app{flex-direction:column}.guide{width:auto;border-left:0;border-top:3px solid var(--gline);max-height:45vh}.view{padding:16px 14px 150px}}
+@media (prefers-reduced-motion:reduce){.hl,#co,.spark,.bar i{animation:none}.bar i{width:100%}.msg-a>*,.msg-a li{transition:none}}
+</style>
+</head>
+<body>
+<div class="banner" role="note"><b>SIMULADOR</b> Espacio de práctica: no es Gemini y no usa inteligencia artificial. Las respuestas son ejemplos guardados. No escribas datos personales.<span class="sp"></span><button id="tgGuide" aria-expanded="true">Ocultar guía</button></div>
+<div class="app">
+<nav class="side" aria-label="Menú del asistente">
+ <div class="brand"><span class="dot" aria-hidden="true"></span>Simulador</div>
+ <button class="nav" data-go="home" id="navNew">✎<span>Nueva conversación</span></button>
+ <button class="nav" data-fake>▦<span>Biblioteca</span></button>
+ <button class="nav" data-fake>▣<span>Imágenes</span></button>
+ <button class="nav" data-fake>◷<span>Programado</span></button>
+ <button class="nav" data-go="skills" id="navCustom">◎<span>Personalizar</span></button>
+ <button class="nav" data-fake>⋯<span>Más</span></button>
+ <h3>Cuadernos</h3>
+ <button class="nav" data-fake>＋<span>Nuevo cuaderno</span></button>
+ <button class="nav" data-fake>▯<span>Cuaderno de ejemplo</span></button>
+ <h3>Todo</h3>
+ <div class="chats" id="chats"><button class="nav" data-fake><span>Ideas para una feria de ciencias</span></button><button class="nav" data-fake><span>Planilla de asistencia</span></button></div>
+ <div class="user"><span class="ava" aria-hidden="true">D</span><div>Docente de ejemplo<br><small>Cuenta institucional</small></div></div>
+</nav>
+<main>
+ <div class="view" id="view" tabindex="-1"></div>
+ <div class="composer" id="composer"></div>
+</main>
+<aside class="guide" id="guide" aria-label="Guía del simulador"><div class="g-top"><h2>Guía paso a paso</h2><button class="g-btn alt" id="gHome">Recorridos</button></div><div class="g-body" id="gBody" aria-live="polite"></div></aside>
+</div>
+<div id="co" role="status"></div>
+<script>
+const R={"r04": "<p>Aquí tienes una actividad práctica sobre <strong>la célula</strong>\npara repasar sus partes, funciones y diferencias entre célula animal y\nvegetal. Intenta resolverla antes de mirar el\n<strong>Solucionario</strong> al final.</p>\n<h2>Parte 1: ¿Qué orgánulo o\nestructura soy?</h2>\n<p>Escribe el nombre correcto de la estructura celular que corresponde a\ncada pista:</p>\n<ol type=\"1\">\n<li>\n<p><strong>Pista 1:</strong> Controlo las actividades de la célula y\nguardo su material genético (ADN).</p>\n</li>\n<li>\n<p><strong>Pista 2:</strong> Produzco energía útil para la célula\nmediante la respiración celular.</p>\n</li>\n<li>\n<p><strong>Pista 3:</strong> Estoy presente en células vegetales y\nrealizo la fotosíntesis usando luz solar.</p>\n</li>\n<li>\n<p><strong>Pista 4:</strong> Rodeamos a toda célula y regulamos qué\nsustancias entran y salen.</p>\n</li>\n<li>\n<p><strong>Pista 5:</strong> Doy rigidez y protección extra por fuera de\nla membrana en células vegetales y hongos.</p>\n</li>\n</ol>\n<h2>Parte 2: Verdadero o Falso</h2>\n<p>Indica si cada afirmación es <strong>Verdadera (V)</strong> o\n<strong>Falsa (F)</strong> y corrige en una frase las que sean\nfalsas:</p>\n<ul>\n<li>\n<p><strong>A.</strong> Las células animales tienen pared celular rígida\ny cloroplastos.</p>\n</li>\n<li>\n<p><strong>B.</strong> El citoplasma es el medio acuoso donde flotan los\norgánulos y ocurren muchas reacciones químicas.</p>\n</li>\n<li>\n<p><strong>C.</strong> Todas las células tienen núcleo definido.</p>\n</li>\n<li>\n<p><strong>D.</strong> Una vacuola central grande es característica de\nmuchas células vegetales.</p>\n</li>\n</ul>\n<h2>Parte 3: Mini reto de\nanálisis</h2>\n<p>Observas al microscopio una muestra de tejido de una hoja verde y\notra de tejido muscular de un animal.</p>\n<ol type=\"1\">\n<li>\n<p>¿Qué estructura verás en la muestra de la hoja que\n<strong>no</strong> está presente en la célula muscular?</p>\n</li>\n<li>\n<p>¿Por qué ambas células necesitan <strong>mitocondrias</strong> si la\ncélula de la hoja ya tiene cloroplastos?</p>\n</li>\n</ol>\n<h2>Solucionario</h2>\n<h3>Parte 1</h3>\n<ol type=\"1\">\n<li>\n<p><strong>Núcleo</strong></p>\n</li>\n<li>\n<p><strong>Mitocondria</strong></p>\n</li>\n<li>\n<p><strong>Cloroplasto</strong></p>\n</li>\n<li>\n<p><strong>Membrana plasmática</strong></p>\n</li>\n<li>\n<p><strong>Pared celular</strong></p>\n</li>\n</ol>\n<h3>Parte 2</h3>\n<ul>\n<li>\n<p><strong>A. Falso.</strong> Las células animales carecen de pared\ncelular y cloroplastos; esas estructuras son propias de células\nvegetales (y la pared celular también aparece en otros grupos como\nhongos o bacterias, con distinta composición).</p>\n</li>\n<li>\n<p><strong>B. Verdadero.</strong></p>\n</li>\n<li>\n<p><strong>C. Falso.</strong> Solo las células eucariotas tienen núcleo\ndefinido; las células procariotas (como las bacterias) tienen su ADN\ndisperso en el citoplasma sin envoltura nuclear.</p>\n</li>\n<li>\n<p><strong>D. Verdadero.</strong></p>\n</li>\n</ul>\n<h3>Parte 3</h3>\n<ol type=\"1\">\n<li>\n<p>En la hoja verás <strong>pared celular</strong> y\n<strong>cloroplastos</strong> (además de una vacuola central\nprominente), ausentes en la célula animal.</p>\n</li>\n<li>\n<p>Los cloroplastos captan energía lumínica para fabricar glucosa, pero\nla célula necesita las <strong>mitocondrias</strong> para transformar\nesa energía química en <strong>ATP</strong> utilizable para sus procesos\nvitales (incluso de noche, cuando no hay luz).</p>\n</li>\n</ol>\n", "r05": "<p>Aquí tienes una propuesta de actividad de <strong>30 minutos</strong>\npensada para estudiantes de 13 años, basada en dos esquemas rotulados de\ncélula animal y célula vegetal.</p>\n<h3>Distribución del tiempo (30\nminutos)</h3>\n<ul>\n<li>\n<p><strong>Pregunta inicial:</strong> 5 minutos</p>\n</li>\n<li>\n<p><strong>Tareas de comparación (1 y 2):</strong> 18 minutos</p>\n</li>\n<li>\n<p><strong>Pregunta de cierre y revisión breve:</strong> 7 minutos</p>\n</li>\n</ul>\n<h2>Consigna</h2>\n<ol type=\"1\">\n<li>\n<p><strong>Pregunta inicial (5 min):</strong> Observa los dos esquemas\nrotulados. ¿Qué estructuras ves en ambos dibujos y qué te llama la\natención al mirar su forma general? Escribe tu respuesta inicial en tu\ncuaderno.</p>\n</li>\n<li>\n<p><strong>Tarea de comparación 1 — Semejanzas y presencias (9\nmin):</strong> Haz una lista con al menos tres estructuras que aparecen\nrotuladas en las dos células (por ejemplo, núcleo, mitocondria, membrana\nplasmática o citoplasma) y anota qué estructuras figuran en la célula\nvegetal pero no están rotuladas en la célula animal.</p>\n</li>\n<li>\n<p><strong>Tarea de comparación 2 — Justificar dos diferencias (9\nmin):</strong> Elige <strong>dos diferencias</strong> claras entre la\ncélula animal y la célula vegetal a partir de los esquemas y justifica\ncada una en dos o tres oraciones sencillas explicando qué aporta esa\nestructura o característica a cada célula.</p>\n</li>\n<li>\n<p><strong>Pregunta de cierre (5 min):</strong> Si tuvieras que explicar\nen una frase qué cambia entre una célula animal y una célula vegetal\nsegún lo que observaste hoy, ¿qué dirías?</p>\n</li>\n</ol>\n<h2>Criterios de revisión</h2>\n<ul>\n<li>\n<p><strong>Uso de los esquemas rotulados:</strong> Identifica\ncorrectamente partes visibles en las imágenes y las nombra con\nclaridad.</p>\n</li>\n<li>\n<p><strong>Justificación de dos diferencias:</strong> Presenta dos\ndiferencias concretas entre ambas células y explica el motivo o función\ndetrás de cada una, sin limitarse a nombrarlas.</p>\n</li>\n<li>\n<p><strong>Claridad y lenguaje propio:</strong> Redacta respuestas\ncomprensibles y ordenadas, usando sus propias palabras y vocabulario\ntrabajado en clase.</p>\n</li>\n</ul>\n", "r06": "<p>Aquí tienes la actividad actualizada de <strong>30 minutos</strong>,\ncon la segunda tarea reformulada para que comparen y justifiquen cada\ndiferencia apoyándose en lo que observan en las dos imágenes\nrotuladas.</p>\n<h3>Distribución del tiempo (30\nminutos)</h3>\n<ul>\n<li>\n<p><strong>Pregunta inicial:</strong> 5 minutos</p>\n</li>\n<li>\n<p><strong>Tareas de comparación (1 y 2):</strong> 18 minutos</p>\n</li>\n<li>\n<p><strong>Pregunta de cierre y revisión breve:</strong> 7 minutos</p>\n</li>\n</ul>\n<h2>Consigna</h2>\n<ol type=\"1\">\n<li>\n<p><strong>Pregunta inicial (5 min):</strong> Observa los dos esquemas\nrotulados. ¿Qué estructuras ves en ambos dibujos y qué te llama la\natención al mirar su forma general? Escribe tu respuesta inicial en tu\ncuaderno.</p>\n</li>\n<li>\n<p><strong>Tarea de comparación 1 — Semejanzas y presencias (9\nmin):</strong> Haz una lista con al menos tres estructuras que aparecen\nrotuladas en las dos células (por ejemplo, núcleo, mitocondria, membrana\nplasmática o citoplasma) y anota qué estructuras figuran en la célula\nvegetal pero no están rotuladas en la célula animal.</p>\n</li>\n<li>\n<p><strong>Tarea de comparación 2 — Comparar y justificar dos\ndiferencias (9 min):</strong> Compara la célula animal y la vegetal a\npartir de lo que ves en ambos esquemas y elige <strong>dos\ndiferencias</strong> claras. Para cada una, explica en dos o tres\noraciones sencillas qué cambia entre ambos dibujos y por qué esa\ndiferencia importa en el funcionamiento de cada célula, usando la\ninformación trabajada en clase.</p>\n</li>\n<li>\n<p><strong>Pregunta de cierre (5 min):</strong> Si tuvieras que explicar\nen una frase qué cambia entre una célula animal y una célula vegetal\nsegún lo que observaste hoy, ¿qué dirías?</p>\n</li>\n</ol>\n<h2>Criterios de revisión</h2>\n<ul>\n<li>\n<p><strong>Uso de los esquemas rotulados:</strong> Identifica\ncorrectamente partes visibles en las imágenes y las nombra con\nclaridad.</p>\n</li>\n<li>\n<p><strong>Justificación de dos diferencias:</strong> Presenta dos\ndiferencias concretas entre ambas células y explica el motivo o función\ndetrás de cada una, sin limitarse a nombrarlas.</p>\n</li>\n<li>\n<p><strong>Claridad y lenguaje propio:</strong> Redacta respuestas\ncomprensibles y ordenadas, usando sus propias palabras y vocabulario\ntrabajado en clase.</p>\n</li>\n</ul>\n", "rskill": "<p><strong>Meta de la clase:</strong> [Verificar y completar con la meta\nespecífica de aprendizaje del programa de 8º año / plan de clase, por\nejemplo: que los estudiantes comparen los procesos de fotosíntesis y\nrespiración celular en cuanto a su función, organelos involucrados y\nsustancias que entran y salen].</p>\n<h3>Consigna para los\nestudiantes</h3>\n<ol type=\"1\">\n<li>\n<p><strong>Completa un cuadro comparativo</strong> entre la fotosíntesis\ny la respiración celular teniendo en cuenta estos cuatro aspectos:</p>\n\n<ul>\n<li>\n<p>Qué sustancias necesita cada proceso para ocurrir (reactivos o\nmateriales iniciales).</p>\n</li>\n<li>\n<p>Qué sustancias se producen como resultado (productos).</p>\n</li>\n<li>\n<p>En qué parte de la célula ocurre cada proceso.</p>\n</li>\n<li>\n<p>Cuál es la función principal de cada proceso para el ser vivo.</p>\n</li>\n</ul></li>\n<li>\n<p><strong>Responde en un párrafo breve:</strong> ¿Por qué las plantas\nnecesitan realizar <em>ambos</em> procesos (fotosíntesis y respiración)\npara vivir, mientras que los animales solo realizan respiración celular?\n[Verificar si en la clase ya se trabajó el rol de las plantas como\norganismos autótrofos y el de los animales como heterótrofos].</p>\n</li>\n<li>\n<p><strong>Analiza la siguiente situación:</strong> Si colocamos una\nplanta en una habitación completamente a oscuras durante varios días,\n¿qué proceso se detendrá primero y qué ocurrirá con su respiración\ndurante las primeras horas? Explica tu respuesta usando lo que\ncompletaste en el punto 1.</p>\n</li>\n</ol>\n<h3>Criterios de revisión</h3>\n<ol type=\"1\">\n<li>\n<p><strong>Identificación correcta de entradas, salidas y ubicación\ncelular:</strong> Distingue sin confusiones qué sustancias entran y\nsalen en cada proceso (dióxido de carbono, agua, glucosa y oxígeno) y\nlos ubica en el organelo correspondiente (cloroplasto y mitocondria)\n[verificar nivel de profundidad esperado en 8º año sobre organelos\ncelulares].</p>\n</li>\n<li>\n<p><strong>Comprensión de la función biológica:</strong> Explica con sus\npropias palabras que la fotosíntesis permite fabricar alimento (materia\norgánica) usando energía lumínica, mientras que la respiración celular\npermite liberar la energía contenida en ese alimento para que la célula\nfuncione.</p>\n</li>\n<li>\n<p><strong>Claridad y fundamentación en las respuestas\nescritas:</strong> Redacta explicaciones coherentes, adecuadas para su\nnivel, conectando la información del cuadro con la situación planteada\nsobre la planta en la oscuridad.</p>\n</li>\n</ol>\n"};
+const $=s=>document.querySelector(s);
+const view=$('#view'),comp=$('#composer'),gBody=$('#gBody');
+const S={screen:'home',tool:null,skill:null,skills:[],msgs:[],tour:null,step:0,phase:0,canvasV:1,canvasMode:'prev',busy:false,co:null};
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),5000)}
+function closeMenus(){document.querySelectorAll('.menu').forEach(m=>m.remove())}
+document.addEventListener('click',e=>{if(!e.target.closest('.menu,[data-menu]'))closeMenus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenus();const d=$('.dlg');if(d)d.remove();const f=$('.cv.full');if(f)f.classList.remove('full')}});
+$('#tgGuide').onclick=e=>{const g=$('#guide');g.classList.toggle('closed');const c=g.classList.contains('closed');e.target.textContent=c?'Mostrar guía':'Ocultar guía';e.target.setAttribute('aria-expanded',!c)};
+document.querySelectorAll('[data-fake]').forEach(b=>b.onclick=()=>toast('En este simulador esta opción no está activa.'));
+$('#navNew').onclick=()=>{if(S.busy)return;S.tool=null;S.skill=null;S.msgs=[];go('home');emit('new')};
+$('#navCustom').onclick=()=>{go('skills');emit('custom')};
+function findText(str){const ms=document.querySelectorAll('.msg-a');const m=ms[ms.length-1];if(!m)return null;let best=null;m.querySelectorAll('li,p,h2,h3,strong').forEach(e=>{const t=e.textContent.replace(/\s+/g,' ');if(t.includes(str)&&(!best||t.length<best.textContent.length))best=e});return best}
+function hl(sel,text,side){document.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));S.co=null;placeCo();if(!sel)return;
+ const el=sel.startsWith('text:')?findText(sel.slice(5)):document.querySelector(sel);if(!el)return;el.classList.add('hl');
+ if(sel.startsWith('text:'))el.scrollIntoView({block:'center',behavior:'smooth'});
+ if(text&&(side==='left'||!el.closest('.guide'))){S.co={el,text,side};placeCo()}}
+function placeCo(){const co=$('#co');if(!co)return;const c=S.co;if(!c||!document.body.contains(c.el)||S.busy){co.style.display='none';return}
+ const r=c.el.getBoundingClientRect();if(!r.width){co.style.display='none';return}
+ co.textContent=c.text;co.style.display='block';const w=co.offsetWidth,h=co.offsetHeight,W=innerWidth;let side=c.side,top,left;
+ if(side==='right'){top=r.top+r.height/2-h/2;left=r.right+14}
+ else if(side==='left'){top=Math.max(48,r.top+r.height/2-h/2);left=Math.max(8,r.left-w-14)}
+ else if(side==='in'){top=Math.max(56,r.top+14);left=Math.min(Math.max(8,r.left+r.width/2-w/2),W-w-8);co.style.setProperty('--ax',w/2+'px');side='top'}
+ else{side=(r.top-h-14>48)?'top':(r.bottom+h+14<innerHeight?'bottom':'top');
+  top=side==='top'?Math.max(48,r.top-h-14):r.bottom+14;left=Math.min(Math.max(8,r.left+r.width/2-w/2),W-w-8);
+  co.style.setProperty('--ax',Math.min(Math.max(14,r.left+r.width/2-left),w-14)+'px')}
+ co.className=side;co.style.top=top+'px';co.style.left=left+'px'}
+addEventListener('resize',placeCo);document.addEventListener('scroll',placeCo,true);setInterval(placeCo,400);
+/* ---------- composer ---------- */
+function composer(center){
+ const ph=S.tool==='canvas'?'Vamos a escribir o crear juntos':'Pregunta a Gemini';
+ const chips=(S.tool==='canvas'?'<span class="chip">⧉ Canvas <button aria-label="Quitar Canvas" id="rmTool">×</button></span>':'')+(S.skill?`<span class="chip">▤ ${esc(S.skill)} <button aria-label="Quitar habilidad" id="rmSkill">×</button></span>`:'');
+ const html=`<div class="box" id="box"><label class="sr" for="inp">Escribe tu pedido</label><textarea id="inp" rows="1" placeholder="${ph}"></textarea><div class="row"><button class="ibtn" id="plus" data-menu aria-label="Subir archivos y herramientas" aria-haspopup="menu">＋</button>${chips}<span class="sp"></span><button class="model" data-menu id="model" aria-haspopup="menu">Automático ⌄</button><button class="ibtn" aria-label="Micrófono" data-fake2>🎙</button><button class="ibtn send" id="send" aria-label="Enviar" disabled>➤</button></div></div>`;
+ if(center){comp.className='composer center';comp.innerHTML='';return html+`<div class="modes"><span class="on">Chat</span><span>Tarea</span></div>`}
+ comp.className='composer';comp.innerHTML=html+'<p class="disc">Gemini es una IA y puede cometer errores.</p>';return ''
+}
+function bindComposer(){
+ const inp=$('#inp'),send=$('#send');
+ inp.oninput=()=>{send.disabled=S.busy||(!inp.value.trim()&&!S.skill);inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,160)+'px';
+  if(inp.value==='/'){slashMenu()} else if(!inp.value.startsWith('/'))document.querySelectorAll('.slash').forEach(m=>m.remove())};
+ inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(!send.disabled)submit()}};
+ send.onclick=submit;
+ $('#plus').onclick=e=>{e.stopPropagation();plusMenu()};
+ $('#model').onclick=e=>{e.stopPropagation();modelMenu()};
+ document.querySelectorAll('[data-fake2]').forEach(b=>b.onclick=()=>toast('El dictado por voz no está activo en el simulador.'));
+ const rt=$('#rmTool');if(rt)rt.onclick=()=>{S.tool=null;render()};
+ const rs=$('#rmSkill');if(rs)rs.onclick=()=>{S.skill=null;render()};
+}
+function setInput(t){const i=$('#inp');if(!i)return;i.value=t;i.dispatchEvent(new Event('input'));i.focus()}
+function menuAt(btn,html,cls=''){closeMenus();const m=document.createElement('div');m.className='menu '+cls;m.setAttribute('role','menu');m.innerHTML=html;const box=$('#box');box.append(m);
+ const r=btn.getBoundingClientRect(),b=box.getBoundingClientRect();m.style.left=(r.left-b.left)+'px';
+ if(b.top>window.innerHeight/2)m.style.bottom='100%';else m.style.top='100%';
+ m.querySelectorAll('button')[0]?.focus();return m}
+function plusMenu(){const m=menuAt($('#plus'),`<button data-a="up">⇪ Subir archivos</button><button data-a="drive">△ Añadir desde Drive</button><button data-a="more">⋯ Más subidas ›</button><hr><button data-a="g">⌕ Buscar en Google</button><button data-a="img">▣ Crear imagen</button><button data-a="vid">▶ Crear vídeo</button><button data-a="mus">♫ Crear música</button><button data-a="canvas" id="optCanvas">⧉ Canvas</button><button data-a="tools">⋯ Más herramientas ›</button>`);
+ m.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;closeMenus();
+  if(a==='canvas'){S.tool='canvas';render();emit('canvasOn')}
+  else if(a==='tools')toast('Más herramientas: Deep Research, Aprendizaje guiado y otras. No están activas en el simulador.');
+  else if(a==='up'||a==='drive')toast('En Gemini puedes adjuntar tu actividad. Recuerda: sin datos de estudiantes.');
+  else toast('Esta herramienta no está activa en el simulador.')};
+ if(S.tour==='canvas')hl('#optCanvas','Elige Canvas','right')}
+function modelMenu(){const m=menuAt($('#model'),`<button>✓ Automático<small>Se adapta a tus necesidades</small></button><button>Ayuda en tu día a día</button><button>Análisis más detallado</button><button>Código y trabajo complejo</button>`);m.onclick=()=>{closeMenus();toast('Los modelos disponibles dependen de tu cuenta. Para empezar, "Automático" alcanza.')}}
+function slashMenu(){if(!S.skills.length){toast('Todavía no creaste habilidades. Ve a Personalizar > Habilidades.');return}
+ const m=menuAt($('#inp'),`<div style="padding:6px 12px;color:#5f6368;font-size:13px">Habilidades</div>`+S.skills.map(s=>`<button data-s="${esc(s)}" id="slashSk">▤ ${esc(s)}</button>`).join(''),'slash');
+ m.style.top='';m.style.bottom='100%';m.onclick=e=>{const s=e.target.closest('button')?.dataset.s;if(!s)return;S.skill=s;closeMenus();render();setInput('');emit('skillPicked')};hl('#slashSk','Elige tu habilidad','right')}
+/* ---------- screens ---------- */
+function go(s){S.screen=s;render()}
+function render(){
+ document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('on',(S.screen==='skills'||S.screen==='skillform')?n.id==='navCustom':(S.screen==='home'&&n.id==='navNew')));
+ if(S.screen==='home'){view.innerHTML=S.tour?`<div class="wrap"><h1 class="hello">¿Por dónde empezamos?</h1>${composer(true)}</div>`:`<div class="wrap"><p class="kick">Simulador del Módulo 5 - Habilidades Digitales e IA para la Práctica Docente</p><h1 class="hello" style="margin:10px 0 22px">¿Qué quieres practicar?</h1><div class="pick">${PICK.map(p=>`<button class="pk" data-tour="${p[0]}"><em>${p[1]}</em><b>${p[2]}</b><span>${p[3]}</span></button>`).join('')}</div>${composer(true)}</div>`;bindComposer();view.querySelectorAll('.pk').forEach(b=>b.onclick=()=>startTour(b.dataset.tour))}
+ else if(S.screen==='chat'){view.innerHTML=`<div class="wrap" id="thread">${S.msgs.map(msgHTML).join('')}</div>`;composer(false);bindComposer();bindThread()}
+ else if(S.screen==='skills'){comp.innerHTML='';view.innerHTML=skillsHTML();bindSkills()}
+ else if(S.screen==='skillform'){comp.innerHTML='';view.innerHTML=skillFormHTML();bindSkillForm()}
+ runHL()}
+function msgHTML(m,i){if(m.u)return `<div class="msg-u"><div>${m.skill?`<b>▤ ${esc(m.skill)}</b> `:''}${esc(m.u)}</div></div>`;
+ let h=`<div class="msg-a">${m.a}`;
+ if(m.canvas)h+=canvasHTML();
+ if(m.sugg)h+=`<p><b>Para ajustar esta actividad a tu planificación:</b></p><div class="sugg">${m.sugg.map(s=>`<span>${s} ↪</span>`).join('')}</div>`;
+ h+=`<div class="acts" data-i="${i}"><button aria-label="Buena respuesta" data-r="like">👍<span class="tip">Buena respuesta</span></button><button aria-label="Mala respuesta" data-r="dis">👎<span class="tip">Mala respuesta</span></button>${m.canvas?'':'<button aria-label="Rehacer" data-r="redo">↻<span class="tip">Rehacer</span></button>'}<button aria-label="Copiar respuesta" data-r="copy">⧉<span class="tip">Copiar respuesta</span></button><button aria-label="Más" data-r="more">⋯<span class="tip">Más</span></button></div></div>`;return h}
+function bindThread(){document.querySelectorAll('.acts button').forEach(b=>b.onclick=()=>{const r=b.dataset.r;
+ if(r==='copy'){const t=b.closest('.msg-a').innerText.replace(/Buena respuesta|Mala respuesta|Rehacer|Copiar respuesta|Más/g,'');navigator.clipboard?.writeText(t).then(()=>toast('Respuesta copiada.'),()=>toast('Selecciona el texto para copiarlo.'))}
+ else if(r==='redo')toast('En Gemini, Rehacer genera otra versión de la respuesta. Aquí la respuesta guardada es siempre la misma.');
+ else if(r==='more')toast('En Más aparecen opciones como compartir o exportar la respuesta.');
+ else toast('Tu valoración ayuda a mejorar el asistente. No reemplaza revisar la respuesta.')});
+ bindCanvas()}
+function addA(html,extra={}){S.msgs.push(Object.assign({a:html},extra))}
+/* ---------- send logic ---------- */
+function parts(t){const a=t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+ return {tarea:/\b(prepara|crea|disena|elabora|propon|haz|arma|genera|redacta)\b/.test(a),
+ contexto:/(\d+ ?º|\d+o\b|grado|docente de|estudiantes de|asignatura|biologia|meta|para que|imagenes|celula animal)/.test(a)&&/(\d+ ?º|grado|biologia|docente)/.test(a),
+ criterios:/(minutos|lenguaje|anos|no inventes|evita|sin inventar|verificar)/.test(a),
+ formato:/(lista|tabla|numerad|criterios de revision|formato|cuadro)/.test(a)}}
+const CELL=`<figure class="cell" id="cellImg"><svg viewBox="0 0 560 300" role="img" aria-label="Esquema de una célula animal y una célula vegetal con sus partes rotuladas"><path d="M16 0h528a16 16 0 0 1 16 16v38H0V16A16 16 0 0 1 16 0z" fill="#a8e6a3"/><text x="280" y="33" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="2" fill="#1b5e20">DIFERENCIAS ENTRE CÉLULA ANIMAL Y VEGETAL</text>
+<ellipse cx="150" cy="165" rx="100" ry="78" fill="#fbd3d3" stroke="#d9777c" stroke-width="3"/><circle cx="148" cy="160" r="27" fill="#b39ddb" stroke="#7e57c2" stroke-width="2"/><circle cx="152" cy="156" r="8" fill="#7e57c2"/><ellipse cx="95" cy="190" rx="16" ry="8" fill="#f4a261" transform="rotate(-25 95 190)"/><ellipse cx="200" cy="200" rx="15" ry="7" fill="#f4a261" transform="rotate(20 200 200)"/><ellipse cx="205" cy="130" rx="13" ry="6" fill="#f4a261"/>
+<g font-size="12" fill="#3c4043"><line x1="148" y1="160" x2="40" y2="80" stroke="#5f6368"/><text x="10" y="76">Núcleo</text><line x1="95" y1="190" x2="20" y2="230" stroke="#5f6368"/><text x="2" y="246">Mitocondria</text><line x1="240" y1="150" x2="262" y2="110" stroke="#5f6368"/><text x="196" y="102">Membrana</text><line x1="120" y1="215" x2="120" y2="262" stroke="#5f6368"/><text x="88" y="276">Citoplasma</text></g>
+<rect x="330" y="88" width="200" height="155" rx="10" fill="#dcedc8" stroke="#2e7d32" stroke-width="7"/><rect x="390" y="110" width="90" height="85" rx="20" fill="#bbdefb" stroke="#64b5f6" stroke-width="2"/><circle cx="360" cy="215" r="18" fill="#b39ddb" stroke="#7e57c2" stroke-width="2"/><ellipse cx="355" cy="125" rx="13" ry="7" fill="#43a047"/><ellipse cx="500" cy="215" rx="13" ry="7" fill="#43a047"/><ellipse cx="505" cy="130" rx="12" ry="6" fill="#43a047"/>
+<g font-size="12" fill="#3c4043"><line x1="430" y1="88" x2="430" y2="70" stroke="#5f6368"/><text x="392" y="66">Pared celular</text><line x1="435" y1="150" x2="545" y2="268" stroke="#5f6368"/><text x="478" y="282">Vacuola</text><line x1="355" y1="125" x2="318" y2="80" stroke="#5f6368"/><text x="282" y="76">Cloroplasto</text><line x1="360" y1="215" x2="340" y2="262" stroke="#5f6368"/><text x="318" y="276">Núcleo</text></g>
+<text x="150" y="296" text-anchor="middle" font-size="12" font-weight="700" fill="#3c4043">CÉLULA ANIMAL</text><text x="430" y="296" text-anchor="middle" font-size="12" font-weight="700" fill="#3c4043">CÉLULA VEGETAL</text></svg><p>Célula animal y célula vegetal. Fuente: un sitio web de divulgación</p><small>Dibujo del simulador en lugar de la imagen original, que tiene derechos de autor.</small></figure>`;
+function respond(t){
+ if(S.tool==='canvas')return handleCanvas(t);
+ if(S.skill){addA(R.rskill,{sugg:['Adaptar la consigna a una meta de clase específica','Crear una versión con cuadro guía listo para imprimir','Diseñar una actividad de cierre o autoevaluación breve']});S.skill=null;return 'skillSent'}
+ const p=parts(t),n=Object.values(p).filter(Boolean).length;S.lastParts=p;const prevCtx=S.msgs.some(m=>m.ctx);
+ if(prevCtx&&n<3){addA(R.r06,{rep:1});return 'repreguntaSent'}
+ if(n>=3){addA(R.r05,{ctx:1});return 'ctxSent'}
+ addA(R.r04.replace('</p>','</p>'+CELL),{gen:1});return 'genSent'}
+function reveal(done){const ms=document.querySelectorAll('.msg-a');const m=ms[ms.length-1];if(!m){done();return}
+ const nodes=[];[...m.children].forEach(c=>{if(c.matches('ol,ul'))nodes.push(...c.children);else nodes.push(c)});
+ nodes.forEach(n=>n.classList.add('hid'));const d=Math.min(160,3500/nodes.length);let i=0;
+ const tick=()=>{if(i>=nodes.length){done();return}nodes[i++].classList.remove('hid');setTimeout(tick,d)};tick()}
+const PICK=[['conv','Unidad 5.2','Conversar con la IA','Pedir con tarea, contexto, criterios y formato, revisar la respuesta y volver a preguntar.'],['skill','Unidad 5.2','Crear y usar una habilidad','Guardar instrucciones que usas seguido y llamarlas con "/".'],['canvas','Unidad 5.4','Una actividad interactiva con Canvas','Crear una simulación, probarla, corregirla y compartirla.']];
+function words(t){return t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').match(/[a-z0-9ñ]{3,}/g)||[]}
+function sim(a,e){const A=new Set(words(a)),E=[...new Set(words(e))];return E.length?E.filter(w=>A.has(w)).length/E.length:0}
+function check(t){if(!S.tour)return 'Primero elige qué quieres practicar.';
+ const st=TOURS[S.tour].steps[S.step];if(!st.exp)return 'En este paso no hace falta escribir en el cuadro. Sigue la guía.';
+ if(st.needSkill&&!S.skill)return 'Primero escribe / y elige tu habilidad.';
+ const ex=typeof st.exp==='function'?st.exp():st.exp;if(!ex.some(e=>sim(t,e)>=(st.min||.6)))return 'En el simulador las respuestas están guardadas: usa el pedido de la guía o uno muy parecido.';
+ if(st.parts){const p=parts(t);if(Object.values(p).filter(Boolean).length<3){S.lastParts=p;return 'Al pedido le faltan partes. Revisa la tarea, el contexto, los criterios y el formato.'}}
+ return null}
+function showGuide(){const g=$('#guide');if(g.classList.contains('closed'))$('#tgGuide').click()}
+function pointValid(bad){showGuide();
+ if(!S.tour){hl('.pick','Elige qué quieres practicar');return}
+ if(bad.startsWith('Primero escribe /')){hl('#inp','Escribe / aquí');return}
+ const c=gBody.querySelector('.g-copy');
+ if(c&&!bad.startsWith('En este paso')){c.scrollIntoView({block:'center'});hl('#gBody .g-copy','Usa este pedido','left');const b=c.nextElementSibling;if(b)b.classList.add('hl');return}
+ const b=gBody.querySelector('.g-btn,#j1b');if(b){b.scrollIntoView({block:'center'});const id=b.id?'#'+b.id:'#gBody .g-btn';hl(id,'Sigue la guía','left')}}
+function submit(){const inp=$('#inp');const t=inp.value.trim();if(S.busy||(!t&&!S.skill))return;
+ const bad=check(t);if(bad){toast(bad==='En el simulador las respuestas están guardadas: usa el pedido de la guía o uno muy parecido.'?'En el simulador las respuestas están guardadas. Usa el pedido que está en la guía o uno muy parecido.':bad);pointValid(bad);return}
+ if(/\b(\d{8}|[A-ZÁÉÍÓÚ][a-záéíóú]+ [A-ZÁÉÍÓÚ][a-záéíóú]+ (tiene|saco|sacó|obtuvo))/.test(t))toast('Atención: parece que escribiste datos de una persona. En un asistente real no se ingresan datos de estudiantes.');
+ S.msgs.push({u:t,skill:S.skill});S.screen='chat';S.busy=true;const cv=S.tool==='canvas';
+ render();const th=$('#thread');th.insertAdjacentHTML('beforeend',cv?'<div class="gen" id="gen"><span class="spark" aria-hidden="true"></span><div>Creando la actividad...<div class="bar"><i></i></div></div></div>':'<div class="gen" id="gen"><span class="spark" aria-hidden="true"></span>Generando...</div>');
+ const us=document.querySelectorAll('.msg-u');us[us.length-1].scrollIntoView({block:'start'});placeCo();
+ setTimeout(()=>{const ev=respond(t);render();const u2=document.querySelectorAll('.msg-u');u2[u2.length-1].scrollIntoView({block:'start'});
+  reveal(()=>{S.busy=false;const s=$('#send'),i=$('#inp');if(s&&i)s.disabled=!i.value.trim()&&!S.skill;if(ev)emit(ev);else runHL()})},cv?3200:2300)}
+/* ---------- canvas ---------- */
+const CV={1:{t:'Simulación: Humedales del Uruguay',f:'canvas/humedal-1.html',msg:'Voy a crear una simulación interactiva sobre los humedales del Uruguay diseñada especialmente para tus estudiantes de 7º grado, con controles accesibles, indicadores claros y preguntas de reflexión al final.'},
+2:{t:'Simulación: Humedales del Uruguay',f:'canvas/humedal-2.html',msg:'Voy a actualizar la simulación para agregar un botón accesible de "Volver a los valores iniciales" junto a los controles deslizantes y un cuadro dinámico que explique en una frase clara qué efecto provoca el último factor que movió el estudiante.'},
+3:{t:'Simulación: Humedales del Uruguay',f:'canvas/humedal-3.html',msg:'Revisé el código: una función había quedado incompleta y eso impedía que los controles funcionaran. Ya está corregida, con el botón para volver a los valores iniciales y el cuadro que explica el efecto de cada factor.'},
+4:{t:'Simulación: Humedales del Uruguay',f:'canvas/humedal-4.html',msg:'Quité el campo para el nombre y el grupo. Las respuestas se copian o se descargan sin datos personales.'}};
+function handleCanvas(t){const a=t.toLowerCase();let v;
+ if(S.canvasV===0||!S.msgs.some(m=>m.canvas))v=1;
+ else if(/no funciona|dejo de funcionar|dejó de funcionar|no cambia|no se mueve|corrig|arregl|error/.test(a))v=S.canvasV===2?3:S.canvasV;
+ else if(/nombre|datos personales|quita|quitá|elimina/.test(a))v=S.canvasV===3?4:S.canvasV;
+ else if(/bot[oó]n|valores iniciales|cuadro|reinici/.test(a))v=S.canvasV===1?2:S.canvasV;
+ else v=S.canvasV;
+ if(v===S.canvasV&&S.msgs.some(m=>m.canvas)){addA('<p>En el simulador solo están guardados algunos cambios. Prueba con el pedido que sugiere la guía.</p>');return null}
+ S.msgs.forEach(m=>{if(m.canvas)m.canvas=0});S.canvasV=v;addA(`<p>${CV[v].msg}</p>`,{canvas:1});return 'canvas'+v}
+function canvasHTML(){const c=CV[S.canvasV];return `<div class="cv" id="cv"><div class="cvh"><span aria-hidden="true">⋰</span><span class="t" title="${c.t}">${c.t}</span><button class="ibtn" aria-label="Guardado" data-cv="saved">☁</button><button class="ibtn" aria-label="Deshacer" data-cv="undo">↶</button><button class="ibtn" aria-label="Rehacer" data-cv="undo">↷</button><span class="seg" role="group" aria-label="Vista"><button data-cv="code" class="${S.canvasMode==='code'?'on':''}">Código</button><button data-cv="prev" class="${S.canvasMode==='prev'?'on':''}">Vista previa</button></span><button class="pillb" data-cv="exp" id="cvExp" data-menu aria-haspopup="menu">⇩ Exportar ⌄</button><button class="ibtn" aria-label="Compartir" data-cv="share" id="cvShare" data-menu aria-haspopup="menu">⤴</button><button class="ibtn" aria-label="Pantalla completa" data-cv="full">⤢</button><button class="ibtn" aria-label="Cerrar" data-cv="close">✕</button></div>${S.canvasMode==='prev'?`<iframe id="cvf" title="Vista previa de la actividad creada con Canvas" src="${c.f}"></iframe>`:`<pre id="cvcode" tabindex="0">Cargando código...</pre>`}</div>`}
+function bindCanvas(){const cv=$('#cv');if(!cv)return;
+ if(S.canvasMode==='code'){fetch(CV[S.canvasV].f).then(r=>r.text()).then(t=>$('#cvcode').textContent=t).catch(()=>$('#cvcode').textContent='El código se ve cuando el simulador está publicado en un servidor.')}
+ cv.querySelectorAll('[data-cv]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.cv;
+  if(k==='code'||k==='prev'){S.canvasMode=k;render();emit('mode'+k)}
+  else if(k==='full'){cv.classList.toggle('full')}
+  else if(k==='close')toast('Cerrar oculta el panel. La actividad queda guardada en la conversación.');
+  else if(k==='saved')toast('Canvas guarda los cambios automáticamente.');
+  else if(k==='undo')toast('Deshacer y rehacer permiten volver a una versión anterior de la actividad.');
+  else if(k==='exp'){cvMenu(b,`<button data-x="sites">▤ Google Sites</button><button data-x="dl">⇩ Descargar código</button>`)}
+  else if(k==='share'){cvMenu(b,`<button data-x="link">⤴ Compartir</button><button data-x="copy">⧉ Copiar contenido</button>`)}})}
+function cvMenu(btn,html){closeMenus();const m=document.createElement('div');m.className='menu';m.setAttribute('role','menu');m.innerHTML=html;btn.closest('.cvh').append(m);m.style.right='10px';m.style.top='100%';m.querySelector('button').focus();
+ m.onclick=e=>{const x=e.target.closest('button')?.dataset.x;closeMenus();
+  if(x==='sites'){toast('Se crearía un sitio de Google Sites con la actividad. Revisa quién puede verlo antes de compartirlo.');emit('exported')}
+  else if(x==='dl'){const a=document.createElement('a');a.href=CV[S.canvasV].f;a.download='actividad.html';a.click();emit('exported')}
+  else if(x==='copy'){toast('Se copia el código de la actividad.')}
+  else if(x==='link'){shareDlg()}}}
+function shareDlg(){const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="shT"><div style="display:flex"><h2 id="shT" style="font-size:20px;font-weight:400;margin:0;flex:1">Enlace público para compartir</h2><button class="ibtn" aria-label="Cerrar" id="shX">✕</button></div><div class="lnk"><span>enlace-de-ejemplo/actividad</span><button class="btnp" id="shC">⧉ Copiar enlace</button></div><p style="font-size:13px;color:#5f6368">Los enlaces públicos se pueden volver a compartir. Compártelos de forma responsable y recuerda que los puedes eliminar en cualquier momento.</p><p style="font-size:13px;color:#5f6368">Debajo aparecen botones para redes sociales. Con estudiantes, conviene compartir el enlace por el aula virtual.</p></div>`;document.body.append(d);$('#shX').focus();
+ $('#shX').onclick=()=>d.remove();$('#shC').onclick=()=>{toast('Enlace copiado (es un enlace de ejemplo).');d.remove();emit('shared')}}
+/* ---------- skills ---------- */
+const PRE=[['Adapta el estilo de escritura','Aprende tu voz a partir de lo que...'],['Centra tu energía','Alinea tu carga de trabajo con tu...'],['Obtén más perspectivas','Obtén entre 3 y 5 puntos de vista...'],['Generar ideas nuevas','Convierte contenido que ya teng...'],['Preparación para reuniones','Prepárate para cualquier reunión...']];
+function skillsHTML(){return `<div class="wrap"><div class="tabs" role="tablist"><button>Descubrir</button><button>Conectores</button><button class="on" aria-selected="true">Habilidades</button></div>
+<div class="sk-head"><div style="flex:1"><h1>Habilidades</h1><p>Añade o crea habilidades para ampliar lo que puede hacer Gemini</p></div><span class="search">⌕ Buscar</span><div style="position:relative"><button class="btns" id="crear" data-menu aria-haspopup="menu">Crear ⏷</button></div></div>
+${S.skills.length?`<p style="color:#5f6368;margin-top:24px">Instalada (${S.skills.length})</p><div class="sk-list">${S.skills.map(s=>`<div class="sk"><span class="ic">▤</span><div><b>${esc(s)}</b><small>Genera consignas de Biología para 8º...</small></div></div>`).join('')}</div>`:''}
+<p style="color:#5f6368;margin-top:24px">Todas (5)</p><div class="sk-list">${PRE.map(p=>`<div class="sk"><span class="ic">▤</span><div style="flex:1"><b>${p[0]}</b><small>${p[1]}</small></div><button class="ibtn" aria-label="Añadir ${p[0]}" data-fakesk>＋</button></div>`).join('')}</div></div>`}
+function bindSkills(){document.querySelectorAll('[data-fakesk]').forEach(b=>b.onclick=()=>toast('Son habilidades prediseñadas. En este recorrido creamos una propia.'));
+ document.querySelectorAll('.tabs button').forEach((b,i)=>{if(i<2)b.onclick=()=>toast('En Descubrir y Conectores hay otras opciones. Aquí trabajamos en Habilidades.')});
+ $('#crear').onclick=e=>{e.stopPropagation();closeMenus();const m=document.createElement('div');m.className='menu';m.setAttribute('role','menu');m.innerHTML='<button data-c="g">▭ Crear con Gemini</button><button data-c="m" id="crearMan">✎ Crear manualmente</button><button data-c="u">⇪ Subir</button>';$('#crear').parentNode.append(m);m.style.right=0;m.style.top='110%';m.querySelector('button').focus();hl('#crearMan','Elige esta opción');
+  m.onclick=ev=>{const c=ev.target.closest('button')?.dataset.c;closeMenus();if(c==='m'){go('skillform');emit('form')}else if(c==='g')toast('Con "Crear con Gemini" el asistente te hace preguntas para armarla. En el recorrido usamos la opción manual, que muestra cada campo.');else toast('Subir permite cargar una habilidad desde un archivo.')}};emit('skillsView')}
+function skillFormHTML(){return `<div class="wrap" style="max-width:720px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><button class="ibtn" aria-label="Volver" id="skBack">←</button><b style="flex:1;font-weight:500;font-size:18px">Habilidades</b><button class="btns" id="skFiles">Añadir archivos</button><button class="btnp" id="skCreate">Crear</button></div>
+<div class="form"><label for="fN">Nombre</label><input id="fN" placeholder='Ponle un nombre a tu habilidad. Por ejemplo: "resumir-notas-reuniones"'><label for="fD">Descripción</label><textarea id="fD" placeholder='Describe lo que debe hacer tu habilidad y cuándo usarla. Por ejemplo: "Úsala cuando se te pida que resumas notas de una reunión o transcripciones."'></textarea><label for="fI">Instrucciones</label><textarea id="fI" style="min-height:180px" placeholder='Describe lo que quieres que haga Gemini. Por ejemplo: "Extrae las decisiones clave, enumera las tareas con sus responsables y destaca las preguntas sin resolver usando viñetas".'></textarea></div></div>`}
+function bindSkillForm(){$('#skBack').onclick=()=>go('skills');$('#skFiles').onclick=()=>toast('Puedes añadir archivos de referencia, por ejemplo tu planificación. Nunca con datos de estudiantes.');
+ $('#skCreate').onclick=()=>{const n=$('#fN').value.trim(),i=$('#fI').value.trim();if(!n||!i){toast('Completa al menos el nombre y las instrucciones.');return}
+  if(sim(n.replace(/-/g,' '),SK.n.replace(/-/g,' '))<.6||sim(i,SK.i)<.5){toast('Usa los botones de la guía para completar los campos, o escribe algo muy parecido.');showGuide();const fb=gBody.querySelector('[data-fill]');if(fb){fb.scrollIntoView({block:'center'});hl('#gBody [data-fill]','Usa estos botones','left')}return}
+  S.skills=[n.toLowerCase().replace(/\s+/g,'-')];go('skills');toast('Habilidad creada.');emit('created')}}
+/* ---------- guide ---------- */
+const P1='Soy docente de Biología de 8º en Uruguay. Prepara una actividad de 30 minutos para que mis estudiantes comparen la célula animal y la vegetal a partir de dos imágenes rotuladas y justifiquen dos diferencias. Incluye una pregunta inicial, dos tareas de comparación y una pregunta de cierre. Usa un lenguaje adecuado para estudiantes de 13 años. No inventes datos ni fuentes. Presenta la consigna en una lista numerada y agrega tres criterios de revisión.';
+const SK={n:'consignas-de-biologia-8',d:'Genera consignas de Biología para 8º en Uruguay, adaptadas a estudiantes de 13 años, alineadas con la meta de la clase y con tres criterios de revisión. Úsala cuando pida una consigna o una actividad de Biología.',i:'Ayudo a una docente de Biología de 8º en Uruguay a preparar consignas. Cada propuesta debe mantener la meta de la clase, usar un lenguaje para estudiantes de 13 años, no inventar datos ni fuentes y marcar entre corchetes lo que haya que verificar. Presenta siempre la consigna en una lista numerada con tres criterios de revisión.'};
+const PC='Soy docente de Ciencias del Ambiente de 7º en Uruguay. Crea una simulación interactiva sobre un humedal del Uruguay para que mis estudiantes exploren cómo las actividades humanas pueden afectarlo. Incluye controles deslizantes para tres factores: cantidad de lluvias, uso de agroquímicos en campos cercanos y cantidad de visitantes. Al mover cada control, muestra cómo cambian la calidad del agua y la presencia de aves, peces y plantas nativas, con indicadores que tengan número y texto, no solo color. Agrega tres preguntas al final que pidan explicar qué cambió y por qué, con un espacio para escribir la respuesta. Aclara en pantalla que es un modelo simplificado y no datos reales. Usa lenguaje para estudiantes de 12 años, letra grande, buen contraste y que se pueda usar con teclado.';
+function cp(t,label='Copiar en el cuadro'){return `<span class="g-copy">${esc(t)}</span><button class="g-btn" data-put="${esc(t)}">${label}</button>`}
+function cc(t,label='Copiar'){return `<span class="g-copy">${esc(t)}</span><button class="g-btn" data-copy="${esc(t)}">${label}</button>`}
+const G1='Soy docente de [asignatura] de [grado] en Uruguay. Prepara [actividad, consigna o rúbrica] de [duración] para que mis estudiantes [meta de la clase]. Usa un lenguaje adecuado para estudiantes de [edad] años. No inventes datos ni fuentes. Presenta la respuesta en [lista numerada o tabla] y agrega [cantidad] criterios de revisión.';
+const G2={n:'consignas-de-[asignatura]-[grado]',d:'Genera consignas de [asignatura] para [grado] en Uruguay. Úsala cuando pida una consigna o una actividad de [asignatura].',i:'Ayudo a un docente de [asignatura] de [grado] en Uruguay a preparar consignas. Cada propuesta debe mantener la meta de la clase, usar un lenguaje para estudiantes de [edad] años, no inventar datos ni fuentes y marcar entre corchetes lo que haya que verificar. Presenta siempre la consigna en [formato] con [cantidad] criterios de revisión.'};
+const G3='Soy docente de [asignatura] de [grado] en Uruguay. Crea [una simulación, un juego de preguntas, una línea de tiempo o una sala de escape] sobre [tema] para que mis estudiantes [meta]. Incluye [qué puede hacer el estudiante: mover controles, resolver pistas, ordenar hechos]. Al final agrega [cantidad] preguntas para que expliquen lo que observaron, con un espacio para responder. No pidas nombres ni datos de estudiantes. Usa lenguaje para estudiantes de [edad] años, letra grande, buen contraste y que se pueda usar con teclado.';
+const OPEN='<p><a class="g-btn" href="https://gemini.google.com" target="_blank" rel="noopener">Abrir Gemini en una pestaña nueva ↗</a></p>';
+const NOTE='<div class="g-card">Completa lo que está entre corchetes antes de enviarlo. La respuesta no va a ser igual a la del simulador: revísala igual. Nunca escribas nombres, fotos ni calificaciones de estudiantes.</div>';
+const TOURS={
+conv:{name:'1. Conversar con la IA',steps:[
+ {h:()=>`<h3>Un primer pedido</h3><p>Empecemos como lo haría cualquiera: un pedido corto.</p>${cp('Haz una actividad sobre la célula')}<p>Después presiona <b>Enviar</b> (la flecha) o la tecla Enter.</p>`,exp:['Haz una actividad sobre la célula'],on:'genSent',hl:['#inp','Escribe aquí o usa el botón de la guía'],enter:()=>{S.msgs=[];S.tool=null;S.skill=null;go('home')}},
+ {h:()=>`<h3>¿Sirve para tu clase?</h3><p>Lee la respuesta. Es correcta, pero piensa en tu grupo: ¿para qué grado es?, ¿cuánto dura?, ¿qué meta tiene?</p><div class="g-card warn"><b>Antes de usarla, revisa:</b><br>la respuesta insertó una imagen de un sitio web. ¿De dónde sale y se puede usar en clase?</div><p>Al pedido le faltaron partes. Un pedido útil tiene cuatro:</p>${partsHTML({tarea:true,contexto:false,criterios:false,formato:false})}<button class="g-btn" data-next>Armar un pedido con contexto</button>`,hl:['#cellImg','Lee esta imagen y su fuente']},
+ {h:()=>`<h3>Arma el pedido con sus cuatro partes</h3><p>La meta de la clase: que comparen la célula animal y la vegetal y justifiquen dos diferencias.</p><div class="bld">
+ <label for="bT">Tarea: ¿qué resultado necesitas?</label><textarea id="bT">Prepara una actividad de 30 minutos</textarea><small>Empieza con un verbo: prepara, propón, crea.</small>
+ <label for="bC">Contexto: asignatura, grado, meta y recursos</label><textarea id="bC">Soy docente de Biología de 8º en Uruguay. Mis estudiantes tienen que comparar la célula animal y la vegetal a partir de dos imágenes rotuladas y justificar dos diferencias.</textarea>
+ <label for="bR">Criterios: tiempo, lenguaje, qué evitar</label><textarea id="bR">Usa un lenguaje adecuado para estudiantes de 13 años. No inventes datos ni fuentes.</textarea>
+ <label for="bF">Formato: cómo quieres la respuesta</label><textarea id="bF">Incluye una pregunta inicial, dos tareas de comparación y una pregunta de cierre. Presenta la consigna en una lista numerada y agrega tres criterios de revisión.</textarea></div>
+ <p>Puedes cambiar lo que quieras. Después llévalo al cuadro y envíalo.</p><button class="g-btn" id="bGo">Llevar el pedido al cuadro</button>`,exp:()=>[$('#bT')?['bC','bT','bR','bF'].map(i=>$('#'+i).value).join(' '):P1,P1],min:.5,parts:1,on:'ctxSent',after:()=>{$('#bGo').onclick=()=>{const t=['bC','bT','bR','bF'].map(i=>$('#'+i).value.trim()).join(' ');setInput(t);hl('#send','Ahora presiona Enviar')}}},
+ {h:()=>`<h3>Compara las dos respuestas</h3>${partsHTML(S.lastParts||{tarea:1,contexto:1,criterios:1,formato:1})}<p>Ahora la respuesta tiene tiempos, una consigna numerada y criterios.</p><div class="g-card warn"><b>Antes de usarla, revisa:</b><br>¿la tarea 2 pide <b>justificar</b> las diferencias o solo nombrarlas?<br>¿los tiempos suman 30 minutos?</div><p>Si algo no cumple, no empieces de nuevo: <b>vuelve a preguntar</b> diciendo qué cambiar. Esa es la mayor potencialidad de la IA generativa.</p>${cp('La segunda tarea tiene que pedir que comparen y justifiquen cada diferencia con lo que observan en las imágenes. Reformúlala.')}`,exp:['La segunda tarea tiene que pedir que comparen y justifiquen cada diferencia con lo que observan en las imágenes. Reformúlala.'],min:.5,on:'repreguntaSent',hl:['text:Tarea de comparación 2','Lee esta tarea']},
+ {h:()=>`<h3>¿Qué cambió?</h3><p>La respuesta dice que reformuló la tarea 2. Compárala con la anterior: el cambio es pequeño, porque la versión anterior ya pedía justificar.</p><div class="g-card ok"><b>Lo que aprendiste</b><br>Antes de repreguntar, lee con atención y señala un problema concreto. Y aunque la respuesta diga que hizo un cambio, compruébalo tú.</div><p>Prueba también los íconos debajo de la respuesta: Rehacer, Copiar respuesta y Más.</p><button class="g-btn" data-next>Seguir: ahora prueba en Gemini</button>`,hl:['text:Tarea de comparación 2','Compara con la versión anterior']},
+ {h:()=>`<h3>Ahora prueba en Gemini</h3><p>Arma tu propio pedido para una clase tuya. Copia este modelo, pégalo en Gemini y completa las cuatro partes:</p>${cc(G1)}${NOTE}<p>Después repregunta señalando algo concreto que no cumpla.</p>${OPEN}<button class="g-btn alt" data-fin>Volver a los recorridos</button>`}]},
+skill:{name:'2. Crear y usar una habilidad',steps:[
+ {h:()=>`<h3>¿Qué es una habilidad?</h3><p>Una habilidad guarda instrucciones fijas que usas seguido, por ejemplo tu asignatura, el grado y cómo quieres las respuestas. Después la llamas escribiendo <b>/</b> en el cuadro, sin volver a escribir todo.</p><div class="g-card">Si en tu cuenta todavía aparece "Gems", es la versión anterior de esta función: se crea de la misma manera y se llama con <b>@</b>.</div><p>Para crearla, entra en <b>Personalizar</b>, en el menú de la izquierda.</p><button class="g-btn" data-act="custom">Ir a Personalizar</button>`,on:'skillsView',hl:['#navCustom','Haz clic en Personalizar','right'],enter:()=>{S.msgs=[];go('home')}},
+ {h:()=>`<h3>Crear la habilidad</h3><p>Estás en la pestaña <b>Habilidades</b>. Abre <b>Crear</b> y elige <b>Crear manualmente</b>.</p><p>La opción "Crear con Gemini" arma la habilidad conversando, pero la manual te muestra cada campo.</p>`,on:'form',hl:['#crear','Abre Crear']},
+ {h:()=>`<h3>Completa los tres campos</h3><p><b>Nombre</b>: corto, en minúsculas y con guiones.</p><button class="g-btn" data-fill="fN" data-v="${SK.n}">Completar el nombre</button><p><b>Descripción</b>: qué hace y cuándo usarla.</p><button class="g-btn" data-fill="fD" data-v="${esc(SK.d)}">Completar la descripción</button><p><b>Instrucciones</b>: lo que siempre tiene que cumplir. Fíjate que incluye contexto, criterios y formato, como un buen pedido.</p><button class="g-btn" data-fill="fI" data-v="${esc(SK.i)}">Completar las instrucciones</button><p>Después presiona <b>Crear</b>, arriba a la derecha.</p>`,on:'created',hl:['#fN','Completa estos campos']},
+ {h:()=>`<h3>Úsala en una conversación</h3><p>La habilidad ya aparece como instalada. Abre una <b>Nueva conversación</b> y escribe <b>/</b> en el cuadro.</p>`,on:'skillPicked',hl:['#navNew','Abre una conversación nueva','right'],sub:{new:['#inp','Escribe / aquí']}},
+ {h:()=>`<h3>Pide solo lo nuevo</h3><p>La habilidad aparece en el cuadro. Ahora escribe solo lo que cambia:</p>${cp('Una consigna para comparar fotosíntesis y respiración')}`,exp:['Una consigna para comparar fotosíntesis y respiración'],needSkill:1,on:'skillSent',hl:['#inp','Escribe aquí o usa el botón de la guía']},
+ {h:()=>`<h3>Revisa antes de usar</h3><p>La respuesta respetó las instrucciones: lista numerada, tres criterios y lenguaje para 13 años.</p><div class="g-card warn"><b>Antes de usarla, revisa:</b><br>lo que está entre corchetes. No es un adorno: son tareas para ti. Completa la meta y revisa cada dato antes de usar la consigna.</div><p>Debajo aparecen sugerencias para seguir. Son opciones, no obligaciones.</p><button class="g-btn" data-next>Seguir: ahora prueba en Gemini</button>`,hl:['text:[Verificar','Lee lo que está entre corchetes']},
+ {h:()=>`<h3>Ahora prueba en Gemini</h3><p>Crea una habilidad para tu asignatura. En Gemini entra en <b>Personalizar</b>, pestaña <b>Habilidades</b>, <b>Crear</b> y <b>Crear manualmente</b>. Copia cada campo:</p><p><b>Nombre</b></p>${cc(G2.n)}<p><b>Descripción</b></p>${cc(G2.d)}<p><b>Instrucciones</b></p>${cc(G2.i)}<p>Después escribe <b>/</b> en una conversación nueva y elígela.</p><div class="g-card">Si en tu cuenta aparece "Gems": entra en el Gestor de Gems, elige "Nuevo Gem", pega lo mismo en las instrucciones y llámalo con <b>@</b>.</div>${NOTE}${OPEN}<button class="g-btn alt" data-fin>Volver a los recorridos</button>`}]},
+canvas:{name:'3. Crear una actividad interactiva con Canvas',steps:[
+ {h:()=>`<h3>Activa Canvas</h3><p>Canvas crea pequeñas aplicaciones que se usan en el navegador: simulaciones, juegos, líneas de tiempo.</p><p>Presiona el botón <b>＋</b> del cuadro y elige <b>Canvas</b>.</p>`,on:'canvasOn',hl:['#plus','Abre este menú'],enter:()=>{S.msgs=[];S.tool=null;S.canvasV=0;S.canvasMode='prev';go('home')}},
+ {h:()=>`<h3>Un pedido completo</h3><p>Fíjate que el cuadro ahora dice "Vamos a escribir o crear juntos" y muestra la etiqueta Canvas. Este pedido tiene tarea, contexto, criterios y formato:</p>${cp(PC)}`,exp:[PC],min:.5,on:'canvas1',hl:['#inp','Escribe aquí o usa el botón de la guía']},
+ {h:()=>`<h3>Pruébala como estudiante</h3><p>La actividad aparece en el panel de Canvas. Mueve los controles, mira los indicadores y lee las preguntas. Puedes usar <b>⤢</b> para verla en pantalla completa.</p><p><b>Antes de usarla, revisa:</b> ¿qué tendrías que corregir antes de dársela a tu grupo?</p>
+ ${[['a','Aclara en pantalla que es un modelo simplificado',0],['b','Pide el nombre y el grupo del estudiante',1],['c','Los indicadores muestran número y texto',0],['d','Hay tres preguntas para explicar qué cambió',0]].map(o=>`<label class="opt"><input type="radio" name="j1" value="${o[2]}"> ${o[1]}</label>`).join('')}<button class="g-btn" id="j1b">Comprobar</button><div id="j1f" aria-live="polite"></div>`,hl:['#cvf','Prueba la actividad aquí','in'],after:()=>{$('#j1b').onclick=()=>{const v=document.querySelector('[name=j1]:checked');$('#j1f').innerHTML=!v?'<p>Elige una opción.</p>':v.value==='1'?'<div class="g-card ok">Exacto. La actividad pide datos personales, aunque diga "opcional". Antes de dejarlo, pregúntate: ¿tienes autorización de la institución y de las familias para pedir estos datos? ¿Hacen falta para la tarea? Si la respuesta es no, no los incluyas. Primero pidamos un cambio, y después lo quitamos.</div><button class="g-btn" data-next>Seguir</button>':'<div class="g-card warn">Eso está bien resuelto. Busca algo que tenga que ver con la privacidad.</div>';bindG()}}},
+ {h:()=>`<h3>Pide un cambio</h3><p>En Canvas también se conversa. Pide una mejora concreta:</p>${cp('Agrega un botón para volver a los valores iniciales y un cuadro que explique en una frase qué efecto tiene cada factor cuando se mueve.')}`,exp:['Agrega un botón para volver a los valores iniciales y un cuadro que explique en una frase qué efecto tiene cada factor cuando se mueve.'],min:.5,on:'canvas2',hl:['#inp','Escribe aquí o usa el botón de la guía']},
+ {h:()=>`<h3>¿Funciona?</h3><p>Mueve uno de los controles de la nueva versión. ¿Cambian los indicadores?</p><button class="g-btn" id="fYes">Sí, cambian</button><button class="g-btn alt" id="fNo">No, no cambia nada</button><div id="ff" aria-live="polite"></div>`,hl:['#cvf','Mueve un control aquí','in'],after:()=>{const ok='<div class="g-card warn">Esta versión tiene un error en el código: los controles no hacen nada. Le pasó de verdad a la docente que preparó este simulador. Por eso <b>siempre</b> se prueba la actividad completa antes de compartirla.</div><p>Avisa del problema en la conversación:</p>'+cp('La simulación dejó de funcionar: al mover los controles no cambia nada. Revisa el código y corrígelo.');$('#fYes').onclick=()=>{$('#ff').innerHTML='<p>Prueba de nuevo, moviendo un control al extremo y mirando los números.</p>'+ok;bindG()};$('#fNo').onclick=()=>{$('#ff').innerHTML=ok;bindG()}},exp:['La simulación dejó de funcionar: al mover los controles no cambia nada. Revisa el código y corrígelo.'],min:.5,on:'canvas3'},
+ {h:()=>`<h3>Ahora sí, la privacidad</h3><p>Comprueba que la versión corregida funciona. Como no hay autorización ni hace falta para la tarea, pide que quite el campo:</p>${cp('Quita el campo para el nombre y el grupo del estudiante. Las respuestas se tienen que poder copiar sin datos personales.')}`,exp:['Quita el campo para el nombre y el grupo del estudiante. Las respuestas se tienen que poder copiar sin datos personales.'],min:.5,on:'canvas4',hl:['#cvf','Comprueba que ahora funciona','in']},
+ {h:()=>`<h3>Compartir y exportar</h3><p>En la barra de Canvas:</p><div class="g-note"><b>Código / Vista previa</b>: alterna entre la actividad y su código.</div><div class="g-note"><b>Exportar</b>: crea un sitio en Google Sites o descarga el archivo.</div><div class="g-note"><b>Compartir</b> (⤴): genera un enlace público.</div><p>Abre <b>Compartir</b> y elige Compartir para ver el aviso.</p>`,on:'shared',hl:['#cvShare','Compartir está aquí']},
+ {h:()=>`<h3>Antes de compartir con tu grupo</h3><div class="g-card warn">El enlace es público: cualquiera que lo tenga puede abrir la actividad. Compártelo por el aula virtual y comprueba que se abre con otra cuenta. Según la configuración de tu cuenta institucional, puede que compartir no esté disponible: en ese caso, usa Descargar código o Google Sites.</div><div class="g-card ok"><b>Lo que hiciste</b><br>Pediste con contexto, probaste como estudiante, encontraste un problema de privacidad y un error real, y pediste las correcciones. Eso es revisar antes de usar.</div><button class="g-btn" data-next>Seguir: ahora prueba en Gemini</button>`},
+ {h:()=>`<h3>Ahora prueba en Gemini</h3><p>Crea una actividad interactiva para tu clase. En Gemini presiona <b>＋</b>, elige <b>Canvas</b> y pega este modelo:</p>${cc(G3)}${NOTE}<p>Prueba la actividad completa como estudiante. Si algo no funciona, avísale qué pasa y pídele que revise el código.</p>${OPEN}<button class="g-btn alt" data-fin>Volver a los recorridos</button>`}]}};
+function partsHTML(p){const L={tarea:'Tarea',contexto:'Contexto',criterios:'Criterios',formato:'Formato'},D={tarea:'qué resultado necesitas',contexto:'asignatura, grado, meta',criterios:'tiempo, lenguaje, qué evitar',formato:'cómo quieres la respuesta'};return `<div class="parts">${Object.keys(L).map(k=>`<div class="part ${p[k]?'y':'n'}"><b>${p[k]?'✓':'✗'} ${L[k]}</b><span>${D[k]}${p[k]?'':' (falta)'}</span></div>`).join('')}</div>`}
+function guideHome(){S.tour=null;S.msgs=[];S.tool=null;S.skill=null;hl();go('home');gBody.innerHTML=`<p class="g-prog">Simulador del Módulo 5</p><h3>Cómo funciona</h3><p>Esta pantalla imita la de Gemini. Elige en el centro qué quieres practicar.</p><div class="g-note">La guía te indica cada paso.</div><div class="g-note">Una flecha amarilla señala dónde hacer clic o qué leer.</div><div class="g-note">Usa los pedidos de la guía: las respuestas están guardadas y no se generan con IA.</div><p style="font-size:13px">Las respuestas son ejemplos reales obtenidos en Gemini en diciembre de 2026.</p>`}
+function startTour(k){S.tour=k;S.step=0;S.msgs=[];go('home');showStep()}
+function showStep(){const st=TOURS[S.tour].steps[S.step];if(st.enter)st.enter();
+ gBody.innerHTML=`<p class="g-prog">${TOURS[S.tour].name} - paso ${S.step+1} de ${TOURS[S.tour].steps.length}</p>`+st.h();bindG();if(st.after)st.after();runHL();gBody.scrollTop=0;gBody.querySelector('h3')?.focus?.()}
+function runHL(){if(!S.tour){hl();return}const st=TOURS[S.tour].steps[S.step];hl(...((st&&st.hl)||[]))}
+function bindG(){gBody.querySelectorAll('[data-put]').forEach(b=>b.onclick=()=>{if(!$('#inp')){go('home')}setInput(b.dataset.put);hl('#send','Ahora presiona Enviar')});
+ gBody.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const t=b.dataset.copy;const ok=()=>toast('Copiado. Ahora pégalo en Gemini.');const no=()=>{const r=document.createRange();r.selectNodeContents(b.previousElementSibling);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast('Texto seleccionado: cópialo con Ctrl+C.')};try{navigator.clipboard.writeText(t).then(ok,no)}catch(e){no()}});
+ gBody.querySelectorAll('[data-next]').forEach(b=>b.onclick=next);
+ gBody.querySelectorAll('[data-fin]').forEach(b=>b.onclick=guideHome);
+ gBody.querySelectorAll('[data-act=custom]').forEach(b=>b.onclick=()=>{go('skills');emit('custom')});
+ gBody.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.fill);if(el){el.value=b.dataset.v;el.focus()}hl('#skCreate','Cuando completes los tres campos, presiona Crear')})}
+function next(){S.step++;if(S.step>=TOURS[S.tour].steps.length){guideHome();return}showStep()}
+function emit(ev){if(!S.tour)return;const st=TOURS[S.tour].steps[S.step];if(st&&st.on===ev)setTimeout(next,300);else if(st&&st.sub&&st.sub[ev])setTimeout(()=>hl(...st.sub[ev]),50);else runHL()}
+$('#gHome').onclick=guideHome;
+render();guideHome();
+</script>
+</body>
+</html>
