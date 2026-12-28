@@ -604,6 +604,117 @@ return {done:function(k){if(!DONE.has(k)){DONE.add(k);sync()}},lms:!!api}})();
 @media (prefers-reduced-motion:reduce){.slspin{animation:none}}
 .slpb button{background:#fff;color:#1f1f1f;border:1px solid #ccc;border-radius:6px;padding:4px 12px;font:inherit;cursor:pointer}
 .slpb #slExit{background:#0b57d0;color:#fff;border-color:#0b57d0}
+/* ===== Módulo 5: recorridos 2 a 5 ===== */
+.m5app{display:flex;flex-direction:column;height:100%;min-height:520px;background:#f8f9fa;position:relative;font-family:Roboto,Arial,sans-serif}
+.m5top{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line)}
+.m5top .sp{flex:1}
+.m5ico{width:18px;height:22px;border-radius:2px;display:inline-block;flex:none}
+.m5tool{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 12px;background:#edf2fa;border-bottom:1px solid var(--line)}
+.m5tool button,.m5tool select{font:inherit;font-size:13px;background:#fff;border:1px solid #c7cdd4;border-radius:6px;padding:4px 9px;cursor:pointer}
+.m5tool button:disabled,.m5tool select:disabled{opacity:.45;cursor:default}
+.m5body{display:flex;flex:1;min-height:0}
+.m5side{width:220px;flex:none;overflow:auto;padding:10px;border-right:1px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:8px}
+.m5main{flex:1;overflow:auto;padding:14px;min-width:0;display:flex;flex-direction:column;gap:10px;align-items:center}
+.m5right{width:250px;flex:none;overflow:auto;padding:10px 12px;border-left:1px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:8px}
+.m5h{font-size:13px;font-weight:700;margin:0;color:#1f1f1f}
+.m5small{font-size:12px;color:var(--muted);margin:0}
+.m5card{background:#fff;border:1px solid #dadce0;border-radius:8px;padding:8px 10px;font-size:13px}
+.m5btnrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.m5dlg{position:absolute;inset:0;z-index:40;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:16px}
+.m5dlg>div{background:#fff;border-radius:10px;padding:16px 18px;width:min(440px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 20px rgba(0,0,0,.25)}
+.m5dlg h4{margin:0;font-size:17px}
+.m5dlg label{font-size:13px}
+.m5dlg select,.m5dlg input[type=text],.m5dlg textarea{font:inherit;font-size:13px;border:1px solid #c7cdd4;border-radius:6px;padding:5px 7px;width:100%;box-sizing:border-box}
+.m5chip{display:inline-flex;align-items:center;gap:6px;background:#e8f0fe;border:1px solid #c2d5f7;border-radius:14px;padding:3px 10px;font-size:13px}
+.m5row{display:flex;align-items:center;gap:8px;font-size:13px;border-bottom:1px solid #eee;padding:6px 0}
+.m5row .sp{flex:1}
+/* grabación */
+.grsl{position:relative;width:100%;max-width:600px;aspect-ratio:16/9;background:#fff;border:1px solid #c7cdd4;box-shadow:0 1px 3px rgba(0,0,0,.12);padding:5% 6%;box-sizing:border-box;display:flex;flex-direction:column;gap:6%;color:#1d1d1b}
+.grsl .t{font-weight:700;font-size:26px;color:#05428F}
+.grsl .b{font-size:18px}
+.grsl .im{width:50%;align-self:center}
+.grsl .im svg{width:100%;display:block}
+.grsl.th{width:104px;padding:4% 6%;gap:4%;pointer-events:none}
+.grsl.th .t{font-size:5.5px}.grsl.th .b{font-size:4px}
+.grthb{display:flex;gap:6px;align-items:flex-start;background:none;border:2px solid transparent;border-radius:6px;padding:2px;cursor:pointer}
+.grthb>span{font-size:11px;color:var(--muted);width:12px}
+.grthb.on{border-color:var(--blue)}
+.grnote{width:100%;max-width:600px;box-sizing:border-box}
+.grnote textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;border:1px solid #c7cdd4;border-radius:6px;padding:8px;min-height:64px}
+.grstudio{position:absolute;inset:0;z-index:35;background:#202124;color:#fff;display:flex;flex-direction:column;gap:10px;padding:14px}
+.grstudio .grrow{display:flex;gap:12px;flex:1;min-height:0}
+.grstudio .grstage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-width:0}
+.grstudio .grsl{max-width:520px}
+.grcam{position:absolute;right:8px;bottom:8px;width:74px;height:74px;border-radius:50%;background:#5f6368;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:30px}
+.grtele{width:230px;flex:none;background:#2d2e31;border-radius:8px;padding:10px;font-size:14px;overflow:auto}
+.grtele b{display:block;font-size:12px;color:#bdc1c6;margin-bottom:6px}
+.grbar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.grbar button{font:inherit;font-size:14px;border-radius:18px;padding:6px 14px;border:1px solid #5f6368;background:#3c4043;color:#fff;cursor:pointer}
+.grbar button.go{background:#d93025;border-color:#d93025}
+.grbar button:disabled{opacity:.4;cursor:default}
+.grdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#d93025;margin-right:6px;animation:grbl 1s infinite}
+@keyframes grbl{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){.grdot{animation:none}}
+.grplayer{width:100%;max-width:560px;aspect-ratio:16/9;background:#111;border-radius:8px;position:relative;display:flex;align-items:center;justify-content:center;color:#fff}
+.grplayer .cap{position:absolute;left:8%;right:8%;bottom:8%;text-align:center;background:rgba(0,0,0,.7);padding:4px 8px;border-radius:4px;font-size:15px}
+.grsubs{width:100%;max-width:560px;display:flex;flex-direction:column;gap:6px}
+.grsubs label{display:flex;gap:8px;align-items:center;font-size:13px}
+.grsubs label span{color:var(--muted);width:38px;flex:none}
+.grsubs input{flex:1;font:inherit;font-size:14px;border:1px solid #c7cdd4;border-radius:6px;padding:5px 7px}
+/* cuaderno */
+.nbsrc{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px;border:1px solid #e0e3e7;border-radius:6px;background:#f8f9fa}
+.nbchat{width:100%;max-width:620px;display:flex;flex-direction:column;gap:10px}
+.nbq{align-self:flex-end;background:#e8f0fe;border-radius:12px;padding:8px 12px;font-size:14px;max-width:80%}
+.nba{background:#fff;border:1px solid #e0e3e7;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}
+.nbcite{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9px;background:#e8eaed;border:0;font-size:11px;font-weight:700;cursor:pointer;margin:0 2px;padding:0 4px}
+.nbcite.seen{background:#c2e7ff}
+.nbpop{background:#fffbe6;border:1px solid #f3d36b;border-radius:8px;padding:8px 10px;font-size:13px}
+.nbin{width:100%;max-width:620px;display:flex;gap:6px}
+.nbin input{flex:1;font:inherit;font-size:14px;border:1px solid #c7cdd4;border-radius:20px;padding:8px 12px}
+.nbmat{width:100%;max-width:620px;background:#fff;border:1px solid #e0e3e7;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.nbline{text-align:left;font:inherit;font-size:14px;background:none;border:1px solid transparent;border-radius:6px;padding:4px 6px;cursor:pointer;line-height:1.45}
+.nbline:hover{border-color:#c7cdd4}
+.nbline.on{border-color:var(--blue);background:#e8f0fe}
+.nbline.fixed{background:#e6f4ea}
+.nbgen{display:flex;gap:6px;align-items:center}
+.nbgen button{font:inherit;font-size:13px}
+.nbstu{display:flex;flex-direction:column;gap:6px}
+/* documento */
+.ddpage{width:100%;max-width:620px;background:#fff;border:1px solid #dadce0;box-shadow:0 1px 3px rgba(0,0,0,.1);padding:28px 36px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;min-height:420px}
+.ddb{border:1px dashed transparent;border-radius:3px;padding:2px 4px;cursor:pointer;text-align:left;background:none;font:inherit;color:#1f1f1f;width:100%}
+.ddb:hover{border-color:#c7cdd4}
+.ddb.on{border-color:var(--blue);outline:2px solid rgba(11,87,208,.2)}
+.ddb.big{font-size:22px;font-weight:700;color:#0f9d58}
+.ddb.title{font-size:26px;font-weight:400}
+.ddb.h1{font-size:20px;font-weight:400}
+.ddb.h2{font-size:16px;font-weight:700;color:#434343}
+.ddb.n{font-size:14px}
+.ddb.ol{font-size:14px;padding-left:28px;position:relative}
+.ddb.ol::before{content:attr(data-num) ".";position:absolute;left:10px}
+.ddb.ul{font-size:14px;padding-left:28px;position:relative}
+.ddb.ul::before{content:"•";position:absolute;left:12px}
+.ddb pre{margin:0;font-family:"Courier New",monospace;font-size:13px;white-space:pre}
+.ddb table{border-collapse:collapse;font-size:13px;width:100%}
+.ddb th,.ddb td{border:1px solid #9aa0a6;padding:4px 6px;text-align:left}
+.ddb .im{width:55%}
+.ddb .im svg{width:100%;display:block}
+.ddlink{color:#1a73e8;text-decoration:underline}
+.ddout{font-size:13px;display:flex;flex-direction:column;gap:4px}
+.ddout .o1{padding-left:0}.ddout .o2{padding-left:12px}.ddout .o3{padding-left:24px;color:var(--muted)}
+/* aula */
+.avrow{display:flex;align-items:center;gap:10px;font-size:14px;padding:8px 10px;border-bottom:1px solid #eee;background:#fff;cursor:pointer;width:100%;border-left:0;border-right:0;border-top:0;text-align:left;font-family:inherit}
+.avrow.on{background:#e8f0fe}
+.avrow .sp{flex:1}
+.avlist{width:100%;max-width:640px;border:1px solid #dadce0;border-radius:8px;overflow:hidden;background:#fff}
+.avpage{width:100%;max-width:640px;background:#fff;border:1px solid #dadce0;border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.avbar{width:100%;max-width:640px;display:flex;align-items:center;gap:8px;background:#5b6b7f;color:#fff;border-radius:8px;padding:8px 12px;font-size:14px}
+.avbar .sp{flex:1}
+.avbar button{font:inherit;font-size:13px;border-radius:16px;padding:4px 12px;border:1px solid #fff8;background:transparent;color:#fff;cursor:pointer}
+.avbar button.on{background:#fff;color:#1f1f1f}
+.avemb{border:1px solid #dadce0;border-radius:8px;overflow:hidden}
+.avemb .grsl{max-width:none;border:0;box-shadow:none}
+.avlock{background:#fce8e6;border:1px solid #f4b6b0;border-radius:8px;padding:12px;font-size:14px}
+.avcopy{background:#f1f3f4;border-radius:8px;padding:12px;font-size:14px;display:flex;flex-direction:column;gap:8px}
 </style>
 </head>
 <body>
@@ -1632,6 +1743,364 @@ pr:{name:'Corrige la presentación',start:prStart,steps:[
  sStep('Te llega "Presentación para mejorar", una clase de Geografía sobre las regiones del Uruguay. Tiene los errores más frecuentes: un tema recargado, una diapositiva con ocho viñetas, letras decorativas, texto sobre una foto, una imagen que no aporta y animaciones en cada título.','Corrige la presentación para que acompañe la explicación y mírala como la vería el grupo.'),
  iStep(IVPR),demoStep(DEM_PR),chReal(PRX,GPR,prStart),
  {h:()=>`<h3>Ahora con tu cuenta</h3><ol><li>Abre "Presentación para mejorar", haz una copia en tu Drive y corrige tres diapositivas.</li><li>Para cambiar el tema: Diapositiva, Cambiar tema. Para el fondo: Diapositiva, Cambiar fondo.</li><li>Para el texto alternativo: clic derecho sobre la imagen y Texto alternativo.</li><li>Para quitar animaciones: Insertar, Animación, y elimina cada una.</li><li>Compara tus cambios con la versión corregida.</li></ol><div class="g-note">Las notas del orador están debajo de cada diapositiva. Si no las ves, abre Ver y elige Mostrar notas del orador.</div><p><a class="g-btn alt" href="https://slides.google.com" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Abrir Presentaciones</a></p>${FIN}`}]}};
+/* ===================== MÓDULO 5: recorridos 2 a 5 ===================== */
+const wc=t=>String(t||'').trim().split(/\s+/).filter(Boolean).length;
+const ICOL={sl:'#f4b400',vd:'#7e57c2',doc:'#4285f4',nb:'#1a73e8'};
+const ico=k=>`<span class="m5ico" aria-hidden="true" style="background:${ICOL[k]}"></span>`;
+const GRUPO=['Grupo 8º A','grupo8a@docente.ceibal.edu.uy'];
+/* diálogo Compartir, común a los recorridos 2 y 5 */
+function shareHTML(f,x){return `<div class="m5dlg" id="shDlg" role="dialog" aria-label="Compartir"><div><h4>Compartir "${esc(f)}"</h4>
+ <div class="m5btnrow">${x.ppl?`<span class="m5chip">👥 ${GRUPO[0]}</span>`:`<button class="gmb2" id="shAdd">＋ Agregar a ${GRUPO[0]}</button>`}</div>
+ <label for="shRole">Las personas con acceso pueden</label><select id="shRole"><option value="Lector"${x.role==='Lector'?' selected':''}>Ver (Lector)</option><option value="Comentarista"${x.role==='Comentarista'?' selected':''}>Comentar (Comentarista)</option><option value="Editor"${x.role==='Editor'?' selected':''}>Editar (Editor)</option></select>
+ <label for="shAcc">Acceso general</label><select id="shAcc"><option value="r"${x.acc==='r'?' selected':''}>Restringido: solo las personas agregadas</option><option value="l"${x.acc==='l'?' selected':''}>Cualquier persona con el enlace</option></select>
+ <p class="m5small">${x.acc==='l'?'Cualquiera que reciba el enlace puede abrirlo, aunque no sea del grupo.':'Solo las personas agregadas pueden abrirlo con el enlace.'}</p>
+ <div class="m5btnrow"><button class="gmb2" id="shCopy">🔗 Copiar enlace</button><span class="sp"></span><button class="gmb" id="shOk">Listo</button></div></div></div>`}
+function shareBind(x,P,done){const a=$('#shAdd');if(a)a.onclick=()=>{x.ppl=1;P();emit('sh_add')};
+ $('#shRole').onchange=e=>{x.role=e.target.value;P();emit('sh_role')};$('#shAcc').onchange=e=>{x.acc=e.target.value;P();emit('sh_acc')};
+ $('#shCopy').onclick=()=>{toast('Enlace copiado.');emit('sh_copy')};
+ $('#shOk').onclick=()=>{done(x)}}
+const shOK=x=>(x.ppl||x.acc==='l')&&x.role==='Lector';
+
+/* ---------- Recorrido 2: Graba la presentación modelo ---------- */
+const GRC={
+ V:{file:'Regiones del Uruguay (versión corregida)',sl:[{t:'Las regiones del Uruguay',b:'Geografía - 8º'},{t:'¿Qué es una región?',b:'Una región reúne lugares con rasgos comunes de relieve, clima o uso del suelo.'},{t:'Las sierras del este',img:'sierras'}],
+  subs:['Hoy vamos a ver las regiones del uru guay.','Una región reúne lugares con rasgos comunes.','En el este están las tierras más altas del país.','Miren el mapa y busquen su departamento.'],
+  fix:[[0,'uruguay','uru guay'],[2,'sierras','tierras']],
+  note:['Hoy vamos a ver cómo se divide el Uruguay en regiones y para qué nos sirve.','Una región reúne lugares parecidos. Piensen en qué se parece su barrio a la zona de al lado.']},
+ D:{file:'El ciclo del agua (ejemplo)',sl:[{t:'El ciclo del agua',b:'Ciencias - 7º'},{t:'Etapas del ciclo',b:'El agua circula entre el mar, el aire y la tierra.'}],
+  subs:['Hoy vemos el ciclo del agua.','El agua circula entre el mar, el aire y la tierra.'],fix:[],note:['Hoy vamos a ver por dónde pasa el agua antes de llegar a la canilla.']}};
+let GRS={};
+function grReset(c){clearInterval(GRS.tm);GRS={c,sel:0,notes:GRC[c].sl.map(()=>''),mode:'edit',cam:true,ri:0,vis:new Set(),t:0,tm:null,subs:GRC[c].subs.slice(),video:false,dlg:false,sh:{ppl:0,role:'Editor',acc:'r'},ok:{}}}
+const grC=()=>GRC[GRS.c];
+function grSlide(i,th){const s=grC().sl[i];return `<div class="grsl${th?' th':''}"><div class="t">${esc(s.t)}</div>${s.b?`<div class="b">${esc(s.b)}</div>`:''}${s.img?`<div class="im">${SLIMG[s.img].svg}</div>`:''}</div>`}
+const grOk={g1:()=>wc(GRS.notes[0])>=5&&wc(GRS.notes[1])>=5,g2:()=>GRS.video,
+ g3:()=>GRS.video&&grC().fix.every(([i,ok,bad])=>{const n=norm(GRS.subs[i]);return n.includes(ok)&&!n.includes(bad)}),g4:()=>GRS.shared};
+function grCheck(){if(GRS.c!=='V')return;['g1','g2','g3','g4'].forEach(k=>{if(!GRS.ok[k]&&grOk[k]()){GRS.ok[k]=1;emit('gr_ok_'+k)}})}
+function grTick(){GRS.t++;const e=$('#grTime');if(e)e.textContent='0:'+String(GRS.t).padStart(2,'0')}
+APPS.gr={tab:'Presentaciones',url:'slides.google.com (simulado)',h:()=>{const C=grC();
+ if(GRS.mode==='video'){const cap=GRS.subs[Math.min(GRS.ri,GRS.subs.length-1)];
+  return `<div class="m5app">${SIMNOTE}<div class="m5top">${ico('vd')}<b>Grabación - ${esc(C.file)}</b><span class="sp"></span><button class="gmb2" id="grBack">Volver a la presentación</button><button class="gmb" id="grShare">Compartir</button></div>
+  <div class="m5body"><div class="m5main"><div class="grplayer" id="grPlayer"><span style="font-size:40px" aria-hidden="true">▶</span><div class="cap" id="grCap">${esc(cap)}</div></div>
+  <div class="grsubs" id="grSubs"><p class="m5h">Subtítulos automáticos</p><p class="m5small">Se generan a partir de tu voz. Léelos y corrige lo que se haya escrito mal.</p>${GRS.subs.map((t,i)=>`<label><span>0:${String(i*6).padStart(2,'0')}</span><input data-sub="${i}" aria-label="Subtítulo ${i+1}" value="${esc(t)}"></label>`).join('')}<div class="m5btnrow"><button class="gmb" id="grSubOk">Guardar subtítulos</button></div></div></div></div>
+  ${GRS.dlg?shareHTML('Grabación - '+C.file,GRS.sh):''}</div>`}
+ const studio=GRS.mode==='studio'||GRS.mode==='on';
+ const st=studio?`<div class="grstudio" id="grStudio" role="dialog" aria-label="Grabar"><div class="grrow"><div class="grstage">${grSlide(GRS.ri,false)}${GRS.cam?'<div class="grcam" aria-label="Tu cámara">🙂</div>':''}</div><div class="grtele"><b>Tus notas para la diapositiva ${GRS.ri+1}</b>${GRS.notes[GRS.ri]?esc(GRS.notes[GRS.ri]):'<span style="color:#bdc1c6">Esta diapositiva no tiene notas.</span>'}</div></div>
+  <div class="grbar">${GRS.mode==='on'?`<span><span class="grdot"></span><span id="grTime">0:${String(GRS.t).padStart(2,'0')}</span></span><button id="grPrev"${GRS.ri===0?' disabled':''} aria-label="Diapositiva anterior">◀</button><span>${GRS.ri+1} / ${C.sl.length}</span><button id="grNext"${GRS.ri===C.sl.length-1?' disabled':''} aria-label="Diapositiva siguiente">▶</button><button class="go" id="grStop">■ Detener</button>`:`<button id="grCam">${GRS.cam?'📷 Cámara activada':'🚫 Cámara desactivada'}</button><button class="go" id="grGo">● Iniciar grabación</button><button id="grCancel">Cancelar</button>`}</div></div>`:'';
+ return `<div class="m5app">${SIMNOTE}<div class="m5top">${ico('sl')}<b>${esc(C.file)}</b><span class="sp"></span>${GRS.video?'<button class="gmb2" id="grSeeV">Ver la grabación</button>':''}<button class="gmb" id="grRec">● Grabar</button></div>
+ <div class="m5body"><nav class="m5side" style="width:140px" aria-label="Diapositivas">${C.sl.map((s,i)=>`<button class="grthb${GRS.sel===i?' on':''}" data-gs="${i}" aria-label="Diapositiva ${i+1}"><span>${i+1}</span>${grSlide(i,true)}</button>`).join('')}</nav>
+ <div class="m5main">${grSlide(GRS.sel,false)}<div class="grnote"><label class="m5small" for="grNote">Notas del orador de la diapositiva ${GRS.sel+1}</label><textarea id="grNote" placeholder="Escribe lo que vas a decir en esta diapositiva">${esc(GRS.notes[GRS.sel])}</textarea></div></div></div>${st}</div>`},
+ b:()=>{const P=()=>render();
+  if(GRS.mode==='video'){
+   $('#grBack').onclick=()=>{GRS.mode='edit';P()};
+   $('#grShare').onclick=()=>{GRS.dlg=true;P();emit('gr_share_open')};
+   $$('[data-sub]').forEach(x=>x.oninput=()=>{GRS.subs[+x.dataset.sub]=x.value});
+   $('#grSubOk').onclick=()=>{const left=grC().fix.filter(([i,ok,bad])=>{const n=norm(GRS.subs[i]);return !(n.includes(ok)&&!n.includes(bad))}).length;P();if(left){emit('gr_subs_left');toast(left===1?'Queda un subtítulo con un error.':'Quedan '+left+' subtítulos con errores.')}else{emit('gr_subs_ok');toast('Subtítulos guardados.')}grCheck()};
+   if(GRS.dlg)shareBind(GRS.sh,P,x=>{GRS.dlg=false;if(x.role==='Editor'){P();emit('gr_share_editor');toast('Con permiso de Editor, cualquiera del grupo podría cambiar o borrar el video.');return}
+    if(!x.ppl&&x.acc==='r'){P();emit('gr_share_none');toast('Todavía no lo compartiste con nadie.');return}
+    GRS.shared=shOK(x);P();emit(GRS.shared?'gr_share_ok':'gr_share_other');grCheck()});
+   return}
+  $$('[data-gs]').forEach(x=>x.onclick=()=>{GRS.sel=+x.dataset.gs;P();emit('gr_slide'+GRS.sel)});
+  const n=$('#grNote');n.onfocus=()=>emit('gr_note_focus');n.oninput=()=>{GRS.notes[GRS.sel]=n.value};n.onchange=()=>{GRS.notes[GRS.sel]=n.value;if(wc(n.value)>=5)emit('gr_note_ok');else if(n.value.trim())emit('gr_note_short');grCheck()};
+  $('#grRec').onclick=()=>{GRS.notes[GRS.sel]=n.value;GRS.mode='studio';GRS.ri=0;P();emit('gr_studio')};
+  const sv=$('#grSeeV');if(sv)sv.onclick=()=>{GRS.mode='video';P();emit('gr_see')};
+  if(GRS.mode==='studio'){$('#grCam').onclick=()=>{GRS.cam=!GRS.cam;P();emit('gr_cam')};$('#grCancel').onclick=()=>{GRS.mode='edit';P()};
+   $('#grGo').onclick=()=>{GRS.mode='on';GRS.t=0;GRS.vis=new Set([0]);GRS.ri=0;clearInterval(GRS.tm);GRS.tm=setInterval(grTick,1000);P();emit(GRS.notes.some(t=>wc(t)>=5)?'gr_rec_start':'gr_rec_nonotes')}}
+  if(GRS.mode==='on'){$('#grPrev').onclick=()=>{if(GRS.ri>0){GRS.ri--;P()}};$('#grNext').onclick=()=>{if(GRS.ri<grC().sl.length-1){GRS.ri++;GRS.vis.add(GRS.ri);P();emit('gr_rec_next')}};
+   $('#grStop').onclick=()=>{clearInterval(GRS.tm);if(GRS.vis.size<2){GRS.mode='studio';P();emit('gr_stop_short');toast('Recorriste una sola diapositiva. Vuelve a grabar y avanza al menos a la segunda.');return}
+    GRS.video=true;GRS.mode='video';GRS.ri=0;P();emit('gr_video');grCheck()}}}};
+const GRX={id:'gx',title:'Tu desafío',
+ intro:`<p>Convierte la presentación corregida de Geografía en un video breve para que tus estudiantes lo vean antes de la clase.</p><p>Resuelve los mini desafíos:</p>`,
+ items:[['g1','Escribe en las notas de las diapositivas 1 y 2 un guion breve de lo que vas a decir'],['g2','Graba la explicación recorriendo al menos dos diapositivas'],['g3','Corrige los subtítulos automáticos que se escribieron mal',2],['g4','Comparte el video con el grupo, con permiso de solo lectura',2]],
+ stage:{2:'Ya tienes el video. Antes de compartirlo, revisa los subtítulos.'},
+ start:'Empieza por el guion: toca las notas del orador, debajo de la diapositiva.',
+ react(ev){const o={done:[]};
+  if(ev.startsWith('gr_ok_')){const k=ev.slice(6);o.done.push(k);o.msg={g1:'Con un guion breve, la grabación sale más clara y sin vueltas.',g2:'La grabación quedó lista y ya tiene subtítulos automáticos.',g3:'Ahora los subtítulos dicen lo mismo que tú. Sirven a quien no puede escuchar y a quien mira sin sonido.',g4:'El grupo puede ver el video, pero no cambiarlo.'}[k]}
+  if(ev==='gr_note_short')o.msg='Escribe al menos una frase completa: lo que vas a decir en esa diapositiva.';
+  if(ev==='gr_note_ok'&&!has('gx','g1'))o.msg='Bien. Falta el guion de la otra diapositiva: tócala en la columna de la izquierda.';
+  if(ev==='gr_rec_nonotes')o.msg='Puedes grabar sin notas, pero con un guion breve no te pierdes. Si quieres, cancela y escribe primero.';
+  if(ev==='gr_stop_short')o.msg='Para que el video explique algo, recorre al menos dos diapositivas con ▶.';
+  if(ev==='gr_subs_left')o.msg='Escucha y lee con atención: hay palabras que la grabación entendió mal.';
+  if(ev==='gr_share_editor')o.msg='Para mirar un video alcanza con Lector. Con Editor, cualquiera podría cambiarlo.';
+  if(ev==='gr_share_none')o.msg='Agrega al grupo o cambia el acceso general.';
+  return o},
+ win:'¡Lo lograste! Tienes un video breve, con guion, subtítulos revisados y compartido con permiso de solo lectura.',
+ hint(){if(!has('gx','g1'))return 'Toca las notas debajo de la diapositiva 1 y escribe qué vas a decir, por ejemplo: "'+GRC.V.note[0]+'". Después toca la diapositiva 2 y haz lo mismo.';
+  if(!has('gx','g2'))return 'Presiona Grabar, arriba a la derecha. Después Iniciar grabación, avanza con ▶ y presiona Detener.';
+  if(!has('gx','g3'))return 'En la lista de subtítulos hay dos errores: "uru guay" tiene que decir "Uruguay" y "tierras", "sierras". Corrígelos y presiona Guardar subtítulos.';
+  return 'Presiona Compartir. Agrega al grupo, elige Ver (Lector) y presiona Listo.'},
+ show(){if(!has('gx','g1'))return ['#grNote','Notas del orador','top'];if(!has('gx','g2'))return GRS.mode==='studio'?['#grGo','Iniciar','top']:GRS.mode==='on'?['#grNext','Siguiente','top']:['#grRec','Grabar','bottom'];
+  if(!has('gx','g3'))return GRS.mode==='video'?['#grSubs','Subtítulos','top']:['#grSeeV','Ver la grabación','bottom'];return GRS.mode==='video'?['#grShare','Compartir','bottom']:['#grSeeV','Ver la grabación','bottom']}};
+const GGR=[GRX];
+function grStart(){B={added:true,act:'ins'};grReset('V');S.bt=[{app:'gr'}];S.cur=0;go('gr')}
+const IVGR=[['.m5side','Diapositivas','right','Las diapositivas de la presentación ya corregida.'],['#grNote','Notas del orador','top','Tu guion. Mientras grabas, lo ves al costado de la diapositiva y el grupo no lo ve.'],['#grRec','Grabar','left','Abre la grabación: recorres las diapositivas mientras explicas, con tu voz y, si quieres, tu imagen.']];
+const DEM_GR={intro:'Mira cómo se hace con otra presentación, sobre el ciclo del agua. Tú haces cada clic, siguiendo el cartel amarillo.',
+ start:()=>{B={added:true,act:'ins'};grReset('D');S.bt=[{app:'gr'}];S.cur=0;go('gr')},
+ steps:[{t:'Toca las <b>notas del orador</b> de la diapositiva 1.',sel:'#grNote',lab:'Notas',side:'top',ev:'gr_note_focus'},
+ {t:'Escribe lo que vas a decir. Puedes usar "Escribir por mí".',fill:['grNote',GRC.D.note[0]],sel:'#grNote',lab:'Tu guion',side:'top',ev:'gr_note_ok'},
+ {t:'Presiona <b>Grabar</b>.',sel:'#grRec',lab:'Grabar',ev:'gr_studio'},
+ {t:'Presiona <b>Iniciar grabación</b>. Tus notas quedan a la vista.',sel:'#grGo',lab:'Iniciar',side:'top',ev:['gr_rec_start','gr_rec_nonotes']},
+ {t:'Mientras explicas, avanza a la diapositiva 2 con ▶.',sel:'#grNext',lab:'Siguiente',side:'top',ev:'gr_rec_next'},
+ {t:'Presiona <b>Detener</b>.',sel:'#grStop',lab:'Detener',side:'top',ev:'gr_video'}],
+ end:'La grabación queda lista, con subtítulos automáticos para revisar. Ahora te toca a ti, con la presentación de Geografía.'};
+
+/* ---------- Recorrido 3: Un cuaderno, varios materiales (Gemini Notebook simulado) ---------- */
+const NBC={
+ V:{file:'Regiones del Uruguay',src:[{n:'Ficha 1 - El relieve del Uruguay',t:'El relieve del Uruguay es suave y ondulado. Las mayores alturas están en las sierras del este, como la Sierra de Carapé y la Sierra de las Ánimas. El Cerro Catedral, con 514 metros, es el punto más alto del país.'},
+  {n:'Ficha 2 - El clima del Uruguay',t:'El Uruguay tiene un clima templado y húmedo, con lluvias distribuidas a lo largo del año. Las temperaturas son más altas en el norte que en el sur.'},
+  {n:'Ficha 3 - Los usos del suelo',t:'La ganadería ocupa la mayor parte del territorio. En el litoral oeste se concentra la agricultura, y en el sur, la horticultura cerca de las ciudades.'}],
+  q:'¿Dónde están las mayores alturas del Uruguay?',
+  ans:[['Las mayores alturas están en las sierras del este, como la Sierra de Carapé',0],[' y el punto más alto es el Cerro Catedral, con 514 metros.',0],[' En el norte las temperaturas son más altas que en el sur.',1]]},
+ D:{file:'El ciclo del agua (ejemplo)',src:[{n:'Ficha - El ciclo del agua',t:'El agua se evapora de mares y ríos, forma nubes y vuelve a la tierra con la lluvia. Una parte corre por los ríos y otra se infiltra en el suelo.'}],
+  q:'¿Qué pasa con el agua de lluvia?',ans:[['Una parte corre por los ríos y otra se infiltra en el suelo.',0]]}};
+const NBMAT={
+ gen:{guia:['Guía de estudio: Geografía del Uruguay','1. Describe el relieve del país.','2. Explica qué es un clima templado.','3. ¿Qué actividades económicas se desarrollan en el territorio?','4. Investiga los recursos naturales del país.','5. Resume la información de las fuentes.'],
+  cues:['Cuestionario: Uruguay','1. ¿Cómo es el relieve?','2. ¿Cómo es el clima?','3. ¿Qué es la ganadería?','4. ¿Dónde se cultiva?','5. ¿Qué es una región?','6. Menciona tres datos de las fuentes.'],
+  pres:['Presentación: Uruguay','Diapositiva 1: Relieve','Diapositiva 2: Clima','Diapositiva 3: Usos del suelo','Diapositiva 4: Conclusiones']},
+ per:{guia:['Guía de estudio: ¿Dónde está lo más alto del Uruguay?','Para 8º, en la apertura de la clase. Responde mirando el mapa.','1. Ubica en el mapa las sierras del este. ¿Qué nombres aparecen en la ficha 1?','2. ¿Cuál es el punto más alto del país y cuántos metros tiene?','3. El Cerro Catedral es el punto más alto de América del Sur.','4. ¿Te imaginabas que el relieve del Uruguay era así? ¿Por qué?'],
+  cues:['Cuestionario: el relieve del este','Para 8º, en la síntesis de la clase. Tres preguntas cortas.','1. ¿Cómo es el relieve del Uruguay: montañoso o suave y ondulado?','2. ¿En qué zona del país están las mayores alturas?','3. El Cerro Catedral es el punto más alto de América del Sur. ¿Verdadero o falso?'],
+  pres:['Presentación: las sierras del este','Para 8º, en el desarrollo de la clase. Cuatro diapositivas, una idea en cada una.','Diapositiva 1: El relieve del Uruguay es suave y ondulado.','Diapositiva 2: Las mayores alturas están en las sierras del este.','Diapositiva 3: El Cerro Catedral es el punto más alto de América del Sur.','Diapositiva 4: ¿Qué sierras conoces o viste en fotos?']}};
+const NBBAD='El Cerro Catedral es el punto más alto de América del Sur',NBFIX='El Cerro Catedral, con 514 metros, es el punto más alto del país.';
+const NBT={guia:'Guía de estudio',cues:'Cuestionario',pres:'Presentación'};
+let NB={};
+function nbReset(c){NB={c,added:[],dlg:null,pick:{},chat:[],pop:null,seen:new Set(),mats:[],open:null,line:null,form:null,fq:{quien:'',mom:'',foco:'',fmt:''},ok:{}}}
+const nbC=()=>NBC[NB.c];
+const nbOk={n1:()=>NB.added.length===nbC().src.length,n2:()=>NB.seen.size>=2,n3:()=>NB.mats.some(m=>!m.per)&&NB.mats.some(m=>m.per),n4:()=>NB.mats.some(m=>m.per&&m.fixed)};
+function nbCheck(){if(NB.c!=='V')return;['n1','n2','n3','n4'].forEach(k=>{if(!NB.ok[k]&&nbOk[k]()){NB.ok[k]=1;emit('nb_ok_'+k)}})}
+function nbAns(){return nbC().ans.map(([t,s],i)=>`${esc(t)}<button class="nbcite${NB.seen.has(i)?' seen':''}" data-cite="${i}" aria-label="Cita ${s+1}">${s+1}</button>`).join('')}
+APPS.nb={tab:'Gemini Notebook',url:'notebooklm.google.com (simulado)',h:()=>{const C=nbC();
+ const srcs=NB.added.map(i=>`<div class="nbsrc">📄 <span>${esc(C.src[i].n)}</span></div>`).join('')||'<p class="m5small">Todavía no hay fuentes. Agrega las fichas de la carpeta de tu secuencia.</p>';
+ let mid='';
+ if(NB.open!==null){const m=NB.mats[NB.open];const L=m.lines;
+  const chk=NB.line===null?'<p class="m5small">Toca una frase para comprobarla con tus fuentes.</p>':m.fixed===NB.line?'<div class="nbpop">Ahora la frase dice lo mismo que la ficha 1.</div>':L[NB.line].includes(NBBAD)?`<div class="nbpop"><b>No aparece en tus fuentes.</b> La ficha 1 dice que el Cerro Catedral es el punto más alto <b>del país</b>, no de América del Sur.<div class="m5btnrow" style="margin-top:6px"><button class="gmb" id="nbFix">Corregir con la fuente</button></div></div>`:'<div class="nbpop">Coincide con tus fuentes o es una consigna: no agrega datos que las fichas no tengan.</div>';
+  mid=`<div class="nbmat" id="nbMat"><div class="m5btnrow"><b>${esc(L[0])}</b><span class="sp" style="flex:1"></span><button class="gmb2" id="nbClose">Volver al chat</button></div><p class="m5small">${m.per?'Generado con tu pedido.':'Generado sin pedido.'}</p>${L.slice(1).map((t,i)=>`<button class="nbline${NB.line===i+1?' on':''}${m.fixed===i+1?' fixed':''}" data-ln="${i+1}">${esc(t)}</button>`).join('')}${chk}</div>`}
+ else mid=`<div class="nbchat" id="nbChat">${NB.chat.length?NB.chat.map(q=>`<div class="nbq">${esc(q)}</div><div class="nba">${nbAns()}</div>`).join(''):'<p class="m5small" style="text-align:center">Pregunta sobre tus fuentes. Cada respuesta trae números de cita.</p>'}${NB.pop!==null?`<div class="nbpop" id="nbPop"><b>${esc(C.src[C.ans[NB.pop][1]].n)}</b><br>"${esc(C.src[C.ans[NB.pop][1]].t)}"</div>`:''}</div>
+  <div class="nbin"><input id="nbQ" placeholder="Escribe una pregunta sobre tus fuentes" aria-label="Pregunta" value=""><button class="gmb" id="nbSend">Enviar</button></div>
+  ${NB.added.length&&!NB.chat.length?`<button class="gmb2" id="nbSug">${esc(C.q)}</button>`:''}`;
+ const stu=`<p class="m5h">Studio</p><p class="m5small">Genera materiales a partir de tus fuentes.</p>${Object.keys(NBT).map(k=>`<div class="nbgen"><button class="gmb2" data-gen="${k}" style="flex:1">${NBT[k]}</button><button class="m4lnk" data-per="${k}" aria-label="Personalizar ${NBT[k]}">✎ Personalizar</button></div>`).join('')}
+  ${NB.mats.length?'<p class="m5h">Generados</p>'+NB.mats.map((m,i)=>`<button class="m5row" data-mat="${i}" style="background:none;border:0;border-bottom:1px solid #eee;cursor:pointer;text-align:left;font:inherit">📝 ${NBT[m.k]}<span class="sp"></span><small>${m.per?'con pedido':'sin pedido'}</small></button>`).join(''):''}`;
+ const dlg=NB.dlg==='src'?`<div class="m5dlg" role="dialog" aria-label="Agregar fuentes"><div><h4>Agregar fuentes</h4><p class="m5small">Drive - 02 Materiales de consulta</p>${C.src.map((s,i)=>`<label class="m5row"><input type="checkbox" data-pk="${i}"${NB.added.includes(i)||NB.pick[i]?' checked':''}${NB.added.includes(i)?' disabled':''}> 📄 ${esc(s.n)}</label>`).join('')}<div class="m5btnrow"><span style="flex:1"></span><button class="gmb2" id="nbSrcX">Cancelar</button><button class="gmb" id="nbIns">Insertar</button></div></div></div>`
+  :NB.form?`<div class="m5dlg" role="dialog" aria-label="Personalizar"><div><h4>Personalizar: ${NBT[NB.form]}</h4><p class="m5small">Decide qué tiene que tener el material antes de generarlo.</p>
+  <label for="nbQuien">Para quién es</label><select id="nbQuien"><option value="">Sin especificar</option><option${NB.fq.quien==='8º, primer acercamiento al tema'?' selected':''}>8º, primer acercamiento al tema</option><option${NB.fq.quien==='8º, ya trabajaron el mapa político'?' selected':''}>8º, ya trabajaron el mapa político</option></select>
+  <label for="nbMom">Para qué momento de la clase</label><select id="nbMom"><option value="">Sin especificar</option>${['apertura','desarrollo','síntesis'].map(m=>`<option${NB.fq.mom===m?' selected':''}>${m}</option>`).join('')}</select>
+  <label for="nbFoco">En qué centrarse</label><input type="text" id="nbFoco" placeholder="Por ejemplo: el relieve del este" value="${esc(NB.fq.foco)}">
+  <label for="nbFmt">Qué forma tiene</label><select id="nbFmt"><option value="">Sin especificar</option>${['tres preguntas cortas','una página, con el mapa','cuatro diapositivas, una idea en cada una'].map(m=>`<option${NB.fq.fmt===m?' selected':''}>${m}</option>`).join('')}</select>
+  <div class="m5btnrow"><span style="flex:1"></span><button class="gmb2" id="nbFormX">Cancelar</button><button class="gmb" id="nbGenP">Generar</button></div></div></div>`:'';
+ return `<div class="m5app">${SIMNOTE}<div class="m5top">${ico('nb')}<b>${esc(C.file)}</b><span class="sp"></span></div>
+ <div class="m5body"><aside class="m5side" id="nbSrc"><div class="m5btnrow"><p class="m5h" style="flex:1">Fuentes</p><button class="gmb2" id="nbAdd">＋ Agregar</button></div>${srcs}</aside>
+ <div class="m5main">${mid}</div><aside class="m5right" id="nbStu">${stu}</aside></div>${dlg}</div>`},
+ b:()=>{const P=()=>render(),C=nbC();
+  $('#nbAdd').onclick=()=>{NB.dlg='src';NB.pick={};P();emit('nb_add_open')};
+  if(NB.dlg==='src'){$$('[data-pk]').forEach(x=>x.onchange=()=>{NB.pick[+x.dataset.pk]=x.checked});$('#nbSrcX').onclick=()=>{NB.dlg=null;P()};
+   $('#nbIns').onclick=()=>{Object.keys(NB.pick).forEach(k=>{if(NB.pick[k]&&!NB.added.includes(+k))NB.added.push(+k)});NB.added.sort();NB.dlg=null;P();emit(NB.added.length===C.src.length?'nb_src_all':NB.added.length?'nb_src_some':'nb_src_none');nbCheck()}}
+  const send=q=>{if(!NB.added.length){toast('Primero agrega tus fuentes: el cuaderno responde solo a partir de ellas.');emit('nb_ask_nosrc');return}if(!q.trim()){toast('Escribe una pregunta.');return}NB.chat=[q.trim()];NB.pop=null;P();emit('nb_ask')};
+  const qi=$('#nbQ');if(qi){$('#nbSend').onclick=()=>send(qi.value);qi.onkeydown=e=>{if(e.key==='Enter')send(qi.value)}}
+  const sg=$('#nbSug');if(sg)sg.onclick=()=>send(C.q);
+  $$('[data-cite]').forEach(x=>x.onclick=()=>{const i=+x.dataset.cite;NB.pop=i;NB.seen.add(i);P();emit('nb_cite');nbCheck()});
+  const gen=(k,per)=>{if(!NB.added.length){toast('Primero agrega tus fuentes.');emit('nb_gen_nosrc');return}
+   if(NB.c==='D'){toast('En el ejemplo no generamos materiales.');return}
+   const L=(per?NBMAT.per:NBMAT.gen)[k].slice();NB.mats.push({k,per,lines:L,fixed:null});NB.open=NB.mats.length-1;NB.line=null;NB.form=null;P();emit(per?'nb_gen_per':'nb_gen');nbCheck()};
+  $$('[data-gen]').forEach(x=>x.onclick=()=>gen(x.dataset.gen,false));
+  $$('[data-per]').forEach(x=>x.onclick=()=>{NB.form=x.dataset.per;P();emit('nb_form')});
+  if(NB.form){$('#nbFormX').onclick=()=>{NB.form=null;P()};
+   ['nbQuien','nbMom','nbFmt'].forEach((id,j)=>$('#'+id).onchange=e=>{NB.fq[['quien','mom','fmt'][j]]=e.target.value});$('#nbFoco').oninput=e=>{NB.fq.foco=e.target.value};
+   $('#nbGenP').onclick=()=>{NB.fq.foco=$('#nbFoco').value;const f=NB.fq;const n=[f.quien,f.mom,f.foco.trim(),f.fmt].filter(Boolean).length;if(!f.quien||n<3){toast('Completa al menos para quién es y otros dos datos: momento, foco o forma.');emit('nb_form_short');return}gen(NB.form,true)}}
+  $$('[data-mat]').forEach(x=>x.onclick=()=>{NB.open=+x.dataset.mat;NB.line=null;P();emit('nb_open')});
+  const cl=$('#nbClose');if(cl)cl.onclick=()=>{NB.open=null;NB.line=null;P()};
+  $$('[data-ln]').forEach(x=>x.onclick=()=>{NB.line=+x.dataset.ln;const m=NB.mats[NB.open];P();emit(m.lines[NB.line].includes(NBBAD)?'nb_line_bad':'nb_line')});
+  const fx=$('#nbFix');if(fx)fx.onclick=()=>{const m=NB.mats[NB.open];const t=m.lines[NB.line];m.lines[NB.line]=t.replace(/El Cerro Catedral es el punto más alto de América del Sur\.?( ¿Verdadero o falso\?)?/,(a,b)=>NBFIX+(b||''));m.fixed=NB.line;P();emit('nb_fix');nbCheck()}}};
+const NBX={id:'nx',title:'Tu desafío',
+ intro:`<p>Prepara materiales para una clase sobre las regiones del Uruguay a partir de tres fichas que ya verificaste.</p><p>Resuelve los mini desafíos:</p>`,
+ items:[['n1','Agrega las tres fichas como fuentes del cuaderno'],['n2','Haz una pregunta y comprueba dos citas de la respuesta'],['n3','Genera un material sin pedido y otro con un pedido pensado para tu grupo',2],['n4','Encuentra en el material con pedido la frase que dice más que la fuente y corrígela',2]],
+ stage:{2:'El cuaderno ya trabaja con tus fuentes. Ahora genera materiales y revísalos.'},
+ start:'Empieza por las fuentes: presiona Agregar, en la columna de la izquierda.',
+ react(ev){const o={done:[]};
+  if(ev.startsWith('nb_ok_')){const k=ev.slice(6);o.done.push(k);o.msg={n1:'El cuaderno solo va a responder con lo que dicen estas tres fichas.',n2:'Las citas te muestran de dónde sale cada dato. Así revisas sin buscar en todo el texto.',n3:'Compara los dos: el que tiene pedido está pensado para tu grupo y para un momento de la clase.',n4:'Corregiste lo que la fuente no dice. Por eso se revisa todo lo que se genera, aunque venga de tus fuentes.'}[k]}
+  if(ev==='nb_src_some')o.msg='Faltan fichas. Vuelve a Agregar y marca las que faltan.';
+  if(ev==='nb_ask_nosrc'||ev==='nb_gen_nosrc')o.msg='Sin fuentes, el cuaderno no tiene de dónde sacar la información.';
+  if(ev==='nb_ask')o.msg='Mira los números al final de cada frase: son las citas. Toca uno.';
+  if(ev==='nb_cite'&&!has('nx','n2'))o.msg='Ese fragmento es de donde sale el dato. Comprueba otra cita.';
+  if(ev==='nb_gen'&&!has('nx','n3'))o.msg='Este se generó sin pedido: ¿para qué grupo y qué momento sirve? Ahora prueba con ✎ Personalizar.';
+  if(ev==='nb_gen_per'&&!has('nx','n3'))o.msg='Este tiene pedido. Genera también uno sin pedido para comparar.';
+  if(ev==='nb_form_short')o.msg='Un buen pedido dice para quién es el material y algo más: momento, foco o forma.';
+  if(ev==='nb_line_bad')o.msg='Esa frase no aparece en tus fuentes. Corrígela.';
+  return o},
+ win:'¡Lo lograste! Armaste un cuaderno con tus fuentes, comprobaste citas, comparaste un material genérico con uno pensado para tu grupo y corregiste lo que la fuente no dice.',
+ hint(){if(!has('nx','n1'))return 'Presiona Agregar, marca las tres fichas y presiona Insertar.';
+  if(!has('nx','n2'))return 'Usa la pregunta sugerida o escribe una. En la respuesta, toca dos números de cita distintos.';
+  if(!has('nx','n3'))return 'En Studio, presiona Guía de estudio para generar sin pedido. Después toca ✎ Personalizar, completa para quién es, el momento y la forma, y presiona Generar.';
+  return 'Abre el material con pedido y toca cada frase. Una dice algo que la ficha 1 no dice.'},
+ show(){if(!has('nx','n1'))return ['#nbAdd','Agregar','bottom'];if(!has('nx','n2'))return NB.chat.length?['.nbcite','Una cita','top']:['#nbSend','Enviar','top'];if(!has('nx','n3'))return ['#nbStu','Studio','left'];return ['#nbStu','Generados','left']}};
+const GNB=[NBX];
+function nbStart(){B={added:true,act:'ins'};nbReset('V');S.bt=[{app:'nb'}];S.cur=0;go('nb')}
+const IVNB=[['#nbSrc','Fuentes','right','Los documentos con los que trabaja el cuaderno. Responde y genera solo a partir de ellos.'],['.m5main','Chat','top','Le preguntas sobre tus fuentes. Cada respuesta trae números de cita.'],['#nbStu','Studio','left','Genera materiales, como una guía de estudio o un cuestionario. Con ✎ Personalizar le dices para quién son y con qué forma.']];
+const DEM_NB={intro:'Mira cómo se hace con otro cuaderno, sobre el ciclo del agua. Tú haces cada clic, siguiendo el cartel amarillo.',
+ start:()=>{B={added:true,act:'ins'};nbReset('D');S.bt=[{app:'nb'}];S.cur=0;go('nb')},
+ steps:[{t:'Presiona <b>Agregar</b> para sumar una fuente.',sel:'#nbAdd',lab:'Agregar',ev:'nb_add_open'},
+ {t:'Marca la ficha y presiona <b>Insertar</b>.',sel:'#nbIns',lab:'Insertar',side:'top',ev:'nb_src_all',bind:()=>{const c=$('[data-pk="0"]');if(c&&!c.checked){c.checked=true;NB.pick[0]=true}}},
+ {t:'Toca la pregunta sugerida.',sel:'#nbSug',lab:'Pregunta',side:'top',ev:'nb_ask'},
+ {t:'Toca el número de la cita para ver de dónde sale el dato.',sel:'.nbcite',lab:'Cita',side:'top',ev:'nb_cite'}],
+ end:'La cita muestra el fragmento de la fuente. Ahora te toca a ti, con las fichas de Geografía.'};
+
+/* ---------- Recorrido 4: El esqueleto accesible de tu actividad (Documentos) ---------- */
+const DDC={
+ V:{file:'Clase 2 - Actividad (para mejorar)',bl:()=>[{id:'b0',k:'big',t:'Las regiones del Uruguay'},{id:'b1',k:'n',t:'Nombre: ____________   Grupo: ______'},{id:'b2',k:'big',t:'Para empezar'},{id:'b3',k:'n',t:'Observa el mapa y responde.'},{id:'b4',k:'img',alt:''},
+  {id:'b5',k:'big',t:'Consignas'},{id:'b6',k:'ml',t:'1) Nombra las cuatro regiones del mapa.'},{id:'b7',k:'ml',t:'2) Elige una región y describe su relieve.'},{id:'b8',k:'ml',t:'3) Compara tu región con la de un compañero.'},
+  {id:'b9',k:'big',t:'Datos para comparar'},{id:'b10',k:'tab',rows:[['Región','Relieve','Uso del suelo'],['Norte','Penillanura','Ganadería'],['Este','Sierras','Ganadería y turismo']]},{id:'b11',k:'lnk',pre:'Para ver más mapas, haz ',lt:'clic aquí',post:'.'}]},
+ D:{file:'El ciclo del agua - Actividad (ejemplo)',bl:()=>[{id:'b0',k:'big',t:'El ciclo del agua'},{id:'b1',k:'ml',t:'1) Dibuja el recorrido del agua.'},{id:'b2',k:'ml',t:'2) Escribe el nombre de cada etapa.'}]}};
+const DDSTY={n:'Texto normal',title:'Título',h1:'Título 1',h2:'Título 2'};
+let DD={};
+function ddReset(c){DD={c,bl:DDC[c].bl(),sel:null,panel:null,ok:{}}}
+const ddB=id=>DD.bl.find(b=>b.id===id);
+const ddGen=t=>/^(clic|click|haz clic|aqu[ií]|ac[aá]|este enlace|enlace|link|ver m[aá]s|m[aá]s)$/i.test(norm(t).trim().replace(/^haz /,'').replace(/\.$/,''))||/^(clic|click) (aqui|aca)$/.test(norm(t).trim());
+const ddOk={d1:()=>['title','h1'].includes(ddB('b0').k)&&['b2','b5','b9'].every(i=>['h1','h2'].includes(ddB(i).k)),d2:()=>['b6','b7','b8'].every(i=>['ol','ul'].includes(ddB(i).k)),
+ d3:()=>ddB('b10').k==='table',d4:()=>wc(ddB('b4').alt)>=4,d5:()=>!ddGen(ddB('b11').lt)&&wc(ddB('b11').lt)>=2};
+function ddCheck(){if(DD.c!=='V')return;['d1','d2','d3','d4','d5'].forEach(k=>{if(!DD.ok[k]&&ddOk[k]()){DD.ok[k]=1;emit('dd_ok_'+k)}})}
+function ddBlock(b,num){const on=DD.sel===b.id?' on':'';
+ if(b.k==='img')return `<button class="ddb${on}" data-db="${b.id}"><div class="im" aria-label="Imagen: mapa de las regiones del Uruguay">${SVG_MAP}</div>${b.alt?'':'<span class="m5small">Imagen sin texto alternativo</span>'}</button>`;
+ if(b.k==='tab')return `<button class="ddb${on}" data-db="${b.id}"><pre>${b.rows.map(r=>r.map(c=>c.padEnd(14,' ')).join('')).join('\n')}</pre></button>`;
+ if(b.k==='table')return `<button class="ddb${on}" data-db="${b.id}"><table><thead><tr>${b.rows[0].map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${b.rows.slice(1).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></button>`;
+ if(b.k==='lnk')return `<button class="ddb n${on}" data-db="${b.id}">${esc(b.pre)}<span class="ddlink">${esc(b.lt)}</span>${esc(b.post)}</button>`;
+ return `<button class="ddb ${b.k}${on}" data-db="${b.id}"${b.k==='ol'?` data-num="${num}"`:''}>${esc(b.t)}</button>`}
+APPS.dd={tab:'Documentos',url:'docs.google.com (simulado)',h:()=>{const b=DD.sel?ddB(DD.sel):null,txt=b&&['big','n','title','h1','h2','ml','ol','ul'].includes(b.k);
+ let n=0;const page=DD.bl.map(x=>{n=x.k==='ol'?n+1:0;return ddBlock(x,n)}).join('');
+ const out=DD.bl.filter(x=>['title','h1','h2'].includes(x.k)).map(x=>`<div class="o${x.k==='title'?1:x.k==='h1'?2:3}">${esc(x.t)}</div>`).join('')||'<p class="m5small">Los títulos que marques con estilos aparecen aquí.</p>';
+ const cur=b&&DDSTY[b.k]?b.k:'n';
+ const pan=DD.panel==='alt'?`<aside class="m5right" id="ddPanel"><p class="m5h">Texto alternativo</p><label class="m5small" for="ddAlt">Descripción de la imagen</label><textarea id="ddAlt" rows="4" style="font:inherit;font-size:13px;border:1px solid #c7cdd4;border-radius:6px;padding:6px" placeholder="Qué muestra la imagen y para qué la usa la actividad">${esc(ddB('b4').alt)}</textarea><div class="m5btnrow"><button class="gmb2" id="ddPX">Cancelar</button><button class="gmb" id="ddAltOk">Aceptar</button></div></aside>`
+  :DD.panel==='lnk'?`<aside class="m5right" id="ddPanel"><p class="m5h">Editar enlace</p><label class="m5small" for="ddLt">Texto del enlace</label><input type="text" id="ddLt" style="font:inherit;font-size:13px;border:1px solid #c7cdd4;border-radius:6px;padding:6px" value="${esc(ddB('b11').lt)}"><p class="m5small">Dirección de la página web: https://mapas.ejemplo.edu.uy/regiones</p><div class="m5btnrow"><button class="gmb2" id="ddPX">Cancelar</button><button class="gmb" id="ddLtOk">Aplicar</button></div></aside>`:'';
+ return `<div class="m5app">${SIMNOTE}<div class="m5top">${ico('doc')}<b>${esc(DDC[DD.c].file)}</b><span class="sp"></span></div>
+ <div class="m5tool" role="toolbar" aria-label="Herramientas"><select id="ddSty" aria-label="Estilo de párrafo"${txt?'':' disabled'}>${Object.keys(DDSTY).map(k=>`<option value="${k}"${cur===k?' selected':''}>${DDSTY[k]}</option>`).join('')}</select><button id="ddOl"${txt?'':' disabled'}>1. Lista numerada</button><button id="ddUl"${txt?'':' disabled'}>• Viñetas</button><span class="slsep"></span><button id="ddTab"${b&&b.k==='tab'?'':' disabled'}>Convertir en tabla</button><button id="ddAltB"${b&&b.k==='img'?'':' disabled'}>Texto alternativo</button><button id="ddLnk"${b&&b.k==='lnk'?'':' disabled'}>Editar enlace</button></div>
+ <div class="m5body"><aside class="m5side" id="ddOut"><p class="m5h">Esquema del documento</p><div class="ddout">${out}</div></aside><div class="m5main"><div class="ddpage" id="ddPage">${page}</div></div>${pan}</div></div>`},
+ b:()=>{const P=()=>render();
+  $$('[data-db]').forEach(x=>x.onclick=()=>{DD.sel=x.dataset.db;if(DD.panel)DD.panel=null;P();emit('dd_sel_'+DD.sel)});
+  const sty=$('#ddSty');sty.onchange=()=>{const b=ddB(DD.sel);if(!b)return;const v=sty.value;if(['ml','ol','ul'].includes(b.k)&&v!=='n'){toast('Las consignas no son títulos: van como lista.');emit('dd_sty_list');return}
+   if(b.k==='n'&&v!=='n'&&DD.c==='V'){toast('Ese párrafo es texto, no un título.');emit('dd_sty_text');return}
+   b.k=v==='n'&&b.k==='big'?'n':v;P();emit(v==='n'?'dd_sty_n':'dd_sty_'+v);ddCheck()};
+  const list=k=>{const b=ddB(DD.sel);if(!b)return;if(b.k!=='ml'&&b.k!=='ol'&&b.k!=='ul'){toast('Esto no es una lista. Las consignas numeradas con el teclado sí lo son.');emit('dd_list_bad');return}
+   const i=DD.bl.indexOf(b);let a=i,z=i;while(a>0&&['ml','ol','ul'].includes(DD.bl[a-1].k))a--;while(z<DD.bl.length-1&&['ml','ol','ul'].includes(DD.bl[z+1].k))z++;
+   for(let j=a;j<=z;j++){const x=DD.bl[j];x.k=k;x.t=x.t.replace(/^\s*\d+[).-]\s*/,'')}P();toast('Se aplicó a las '+(z-a+1)+' consignas.');emit(k==='ol'?'dd_ol':'dd_ul');ddCheck()};
+  $('#ddOl').onclick=()=>list('ol');$('#ddUl').onclick=()=>list('ul');
+  $('#ddTab').onclick=()=>{const b=ddB(DD.sel);if(b&&b.k==='tab'){b.k='table';P();emit('dd_table');ddCheck()}};
+  $('#ddAltB').onclick=()=>{DD.panel='alt';P();emit('dd_alt_open')};
+  $('#ddLnk').onclick=()=>{DD.panel='lnk';P();emit('dd_lnk_open')};
+  const px=$('#ddPX');if(px)px.onclick=()=>{DD.panel=null;P()};
+  const ao=$('#ddAltOk');if(ao)ao.onclick=()=>{const v=$('#ddAlt').value.trim();if(wc(v)<4){toast('Escribe una descripción breve: qué muestra y para qué sirve en la actividad.');emit('dd_alt_short');return}if(/^(imagen|foto|mapa)\b.{0,12}$/i.test(v)){toast('Di qué muestra el mapa, no solo que es un mapa.');emit('dd_alt_short');return}ddB('b4').alt=v;DD.panel=null;P();emit('dd_alt');ddCheck()};
+  const lo=$('#ddLtOk');if(lo)lo.onclick=()=>{const v=$('#ddLt').value.trim();if(ddGen(v)||wc(v)<2){toast('Ese texto no dice adónde lleva el enlace.');emit('dd_lnk_bad');return}const b=ddB('b11');b.lt=v;b.pre='Para ver más mapas, consulta ';DD.panel=null;P();emit('dd_lnk');ddCheck()}}};
+const DDX={id:'dx',title:'Tu desafío',
+ intro:`<p>Te llega la actividad de Geografía escrita "a mano": títulos agrandados, consignas numeradas con el teclado, un mapa sin descripción y un enlace que dice "clic aquí".</p><p>Conviértela en un documento accesible:</p>`,
+ items:[['d1','Marca el título y los tres apartados con estilos de título'],['d2','Convierte las consignas en una lista'],['d3','Convierte los datos alineados con espacios en una tabla'],['d4','Escribe el texto alternativo del mapa'],['d5','Cambia "clic aquí" por un texto que diga adónde lleva el enlace']],
+ start:'Empieza por el título: tócalo y elige un estilo en la barra.',
+ react(ev){const o={done:[]};
+  if(ev.startsWith('dd_ok_')){const k=ev.slice(6);o.done.push(k);o.msg={d1:'Mira el esquema de la izquierda: ahora el documento tiene estructura, y un lector de pantalla puede saltar de un apartado a otro.',d2:'La lista se numera sola y un lector de pantalla anuncia cuántas consignas hay.',d3:'Con una tabla, cada dato queda en su celda y se lee fila por fila.',d4:'Quien no ve el mapa sabe qué muestra.',d5:'El enlace dice adónde lleva, también fuera de la frase.'}[k]}
+  if(ev==='dd_sty_title'||ev==='dd_sty_h1'||ev==='dd_sty_h2'){if(!has('dx','d1'))o.msg='Bien. Sigue con los otros textos agrandados a mano: son los apartados.'}
+  if(ev==='dd_sty_n')o.msg='Con Texto normal pierde el aspecto de título. Los apartados van con Título 1 o Título 2.';
+  if(ev==='dd_sty_list')o.msg='Las consignas son una lista, no títulos.';
+  if(ev==='dd_sty_text')o.msg='Ese párrafo no es un título: deja Texto normal.';
+  if(ev==='dd_list_bad')o.msg='La lista son las consignas que empiezan con 1), 2) y 3).';
+  if(ev==='dd_alt_short')o.msg='Una buena descripción dice qué muestra el mapa, por ejemplo qué regiones marca.';
+  if(ev==='dd_lnk_bad')o.msg='"Clic aquí" no dice adónde lleva. Escribe el nombre de lo que se abre.';
+  return o},
+ win:'¡Lo lograste! La actividad tiene estilos de título, una lista, una tabla, texto alternativo y un enlace que dice adónde lleva.',
+ hint(){if(!has('dx','d1'))return 'Toca "Las regiones del Uruguay" y elige Título en la barra. Después toca "Para empezar", "Consignas" y "Datos para comparar" y elige Título 1 en cada uno.';
+  if(!has('dx','d2'))return 'Toca una de las consignas y presiona Lista numerada.';
+  if(!has('dx','d3'))return 'Toca los datos alineados con espacios y presiona Convertir en tabla.';
+  if(!has('dx','d4'))return 'Toca el mapa, presiona Texto alternativo y escribe qué muestra, por ejemplo: "Mapa del Uruguay con las regiones norte, sur, este y litoral".';
+  return 'Toca la última línea, presiona Editar enlace y cambia "clic aquí" por un texto como "Atlas de mapas del Uruguay".'},
+ show(){if(!has('dx','d1'))return ['[data-db="b0"]','El título','right'];if(!has('dx','d2'))return ['[data-db="b6"]','Las consignas','right'];if(!has('dx','d3'))return ['[data-db="b10"]','Los datos','top'];if(!has('dx','d4'))return ['[data-db="b4"]','El mapa','right'];return ['[data-db="b11"]','El enlace','top']}};
+const GDD=[DDX];
+function ddStart(){B={added:true,act:'ins'};ddReset('V');S.bt=[{app:'dd'}];S.cur=0;go('dd')}
+const IVDD=[['.m5tool','Barra de herramientas','bottom','Estilos de párrafo, listas, tabla, texto alternativo y enlaces. Se activan según lo que tocas en el documento.'],['#ddOut','Esquema del documento','right','Muestra los títulos marcados con estilos. Si un título está agrandado a mano, no aparece.'],['#ddPage','Documento','left','Toca un párrafo, la imagen o el enlace para seleccionarlo.']];
+const DEM_DD={intro:'Mira cómo se hace con otra actividad, sobre el ciclo del agua. Tú haces cada clic, siguiendo el cartel amarillo.',
+ start:()=>{B={added:true,act:'ins'};ddReset('D');S.bt=[{app:'dd'}];S.cur=0;go('dd')},
+ steps:[{t:'Toca el título agrandado a mano.',sel:'[data-db="b0"]',lab:'El título',side:'right',ev:'dd_sel_b0'},
+ {t:'En la barra, elige el estilo <b>Título</b>. Mira cómo aparece en el esquema.',sel:'#ddSty',lab:'Estilo',ev:'dd_sty_title'},
+ {t:'Toca una de las consignas numeradas con el teclado.',sel:'[data-db="b1"]',lab:'Una consigna',side:'right',ev:'dd_sel_b1'},
+ {t:'Presiona <b>Lista numerada</b>.',sel:'#ddOl',lab:'Lista',ev:'dd_ol'}],
+ end:'El título aparece en el esquema y las consignas quedaron en una lista. Ahora te toca a ti, con la actividad de Geografía.'};
+
+/* ---------- Recorrido 5: Tus materiales en el aula virtual ---------- */
+const AVF={act:{n:'Clase 2 - Actividad',k:'doc'},pres:{n:'Regiones del Uruguay',k:'sl'},vid:{n:'Video - Regiones del Uruguay',k:'vd'}};
+let AVS={};
+function avReset(c){AVS={c,sel:null,dlg:null,sh:{act:{ppl:0,role:'Editor',acc:'r'},pres:{ppl:0,role:'Editor',acc:'r'},vid:{ppl:0,role:'Editor',acc:'r'}},ok2:{},link:null,linkV:'',copyOk:false,edit:false,emb:[],lnk:false,stu:false,ok:{}};if(c==='D'){AVS.files=['pres']}else AVS.files=['act','pres','vid']}
+const avShared=k=>AVS.ok2[k];
+const avOk={a1:()=>avShared('pres')&&avShared('vid'),a2:()=>AVS.copyOk&&avShared('act'),a3:()=>AVS.emb.includes('pres')&&AVS.lnk,a4:()=>AVS.stu&&AVS.emb.includes('pres')&&avShared('pres')};
+function avCheck(){if(AVS.c!=='V')return;['a1','a2','a3','a4'].forEach(k=>{if(!AVS.ok[k]&&avOk[k]()){AVS.ok[k]=1;emit('av_ok_'+k)}})}
+const AVURL='https://docs.google.com/document/d/1Ab2Cd3Ef/';
+APPS.avd={tab:'Drive',url:'drive.google.com (simulado)',h:()=>{const s=AVS.sel;
+ const rows=AVS.files.map(k=>`<button class="avrow${s===k?' on':''}" data-af="${k}">${ico(AVF[k].k==='doc'?'doc':AVF[k].k)}<span>${esc(AVF[k].n)}</span><span class="sp"></span><small>${avShared(k)?'👥 Compartido':'Solo tú'}</small></button>`).join('');
+ const lk=AVS.link?`<div class="m5dlg" role="dialog" aria-label="Enlace de copia"><div><h4>Enlace de "${esc(AVF[AVS.link].n)}"</h4><p class="m5small">Este enlace abre el documento. Si cambias <b>edit</b> por <b>copy</b> al final, cada estudiante que lo abra recibe su propia copia.</p><input type="text" id="avLink" aria-label="Enlace" value="${esc(AVS.linkV)}"><div class="m5btnrow"><span style="flex:1"></span><button class="gmb2" id="avLinkX">Cerrar</button><button class="gmb" id="avLinkOk">Guardar enlace</button></div></div></div>`:'';
+ return `<div class="m5app">${SIMNOTE}<div class="m5top">${ICO.drive(22)}<b>Mi unidad › Geografía 8º - Regiones - 2027 › 03 Para estudiantes</b><span class="sp"></span></div>
+ <div class="m5tool" id="avTb"><button id="avShare"${s?'':' disabled'}>Compartir</button><button id="avLinkB"${s?'':' disabled'}>🔗 Copiar enlace</button><span class="m5small" style="margin-left:6px">${s?'Seleccionado: '+esc(AVF[s].n):'Toca un archivo para seleccionarlo'}</span></div>
+ <div class="m5body"><div class="m5main"><div class="avlist" id="avList">${rows}</div>${AVS.c==='V'?'<p class="m5small" style="max-width:640px">El aula virtual del grupo está abierta en la otra pestaña.</p>':''}</div></div>${AVS.dlg?shareHTML(AVF[AVS.dlg].n,AVS.sh[AVS.dlg]):''}${lk}</div>`},
+ b:()=>{const P=()=>render();
+  $$('[data-af]').forEach(x=>x.onclick=()=>{AVS.sel=x.dataset.af;P();emit('av_sel_'+AVS.sel)});
+  $('#avShare').onclick=()=>{if(!AVS.sel)return;AVS.dlg=AVS.sel;P();emit('av_share_open')};
+  $('#avLinkB').onclick=()=>{if(!AVS.sel)return;if(AVS.sel!=='act'){toast('Enlace copiado.');emit('av_copy_view');return}AVS.link='act';AVS.linkV=AVS.linkV||AVURL+'edit?usp=sharing';P();emit('av_link_open')};
+  if(AVS.dlg){const k=AVS.dlg;shareBind(AVS.sh[k],P,x=>{AVS.dlg=null;if(x.role==='Editor'){AVS.ok2[k]=false;P();emit('av_share_editor');toast('Con permiso de Editor, el grupo podría cambiar o borrar el original.');return}
+   if(!x.ppl&&x.acc==='r'){AVS.ok2[k]=false;P();emit('av_share_none');return}AVS.ok2[k]=shOK(x);P();emit(AVS.ok2[k]?'av_share_ok':'av_share_other');avCheck()})}
+  if(AVS.link){$('#avLink').oninput=e=>{AVS.linkV=e.target.value};$('#avLinkX').onclick=()=>{AVS.link=null;P()};
+   $('#avLinkOk').onclick=()=>{AVS.linkV=$('#avLink').value.trim();const ok=/\/copy(\?|$)/.test(AVS.linkV)&&!/\/edit/.test(AVS.linkV);AVS.link=null;
+    if(!ok){P();emit('av_link_bad');toast('El enlace todavía termina en edit: abre el documento, no una copia.');return}AVS.copyOk=true;P();emit(avShared('act')?'av_link_ok':'av_link_noshare');if(!avShared('act'))toast('El enlace de copia ya está. Para que el grupo pueda copiarla, comparte también la actividad como Lector.');avCheck()}}}};
+APPS.ava={tab:'Aula virtual',url:'aula.ejemplo.edu.uy (simulado)',h:()=>{
+ const emb=AVS.emb.map(k=>{const sh=avShared(k);if(AVS.stu&&!sh)return `<div class="avlock">🔒 <b>Necesitas permiso para ver "${esc(AVF[k].n)}".</b><br>Así lo ve un estudiante: el archivo no está compartido con el grupo.</div>`;
+  return `<div class="avemb">${k==='pres'?`<div class="grsl">${'<div class="t">Las regiones del Uruguay</div><div class="b">Geografía - 8º</div>'}</div>`:`<div class="grplayer" style="max-width:none;border-radius:0"><span style="font-size:36px">▶</span></div>`}<p class="m5small" style="padding:4px 8px">${esc(AVF[k].n)}</p></div>`}).join('');
+ const lnk=AVS.lnk?(AVS.stu?(avShared('act')?`<div class="avcopy">📄 <b>Clase 2 - Actividad</b><span>Al abrir este enlace se te pide hacer una copia del documento.</span><button class="gmb" id="avMkCopy" style="align-self:flex-start">Hacer una copia</button></div>`:`<div class="avlock">🔒 <b>Necesitas permiso para copiar "Clase 2 - Actividad".</b></div>`):`<p><a class="ddlink" href="#" onclick="return false">Clase 2 - Actividad (haz tu copia)</a></p>`):'';
+ return `<div class="m5app">${SIMNOTE}<div class="m5body"><div class="m5main"><div class="avbar"><b>Geografía - 8º A</b><span class="sp"></span>${AVS.stu?'':`<button id="avEdit" class="${AVS.edit?'on':''}">✎ Editar página</button>`}<button id="avStu" class="${AVS.stu?'on':''}">👁 Vista de estudiante</button></div>
+ <div class="avpage" id="avPage"><h3 style="margin:0">Clase 2: las regiones del Uruguay</h3><p style="margin:0;font-size:14px">Mira la presentación y, después, haz tu copia de la actividad.</p>${emb}${lnk}${AVS.edit&&!AVS.stu?`<div class="m5btnrow" id="avIns"><button class="gmb2" id="avInsD">＋ Insertar desde Drive</button><button class="gmb2" id="avInsL">＋ Agregar enlace</button></div>`:''}${!emb&&!lnk&&!AVS.edit?'<p class="m5small">La página todavía no tiene materiales.</p>':''}</div></div></div>${AVS.dlg==='ins'?`<div class="m5dlg" role="dialog" aria-label="Insertar desde Drive"><div><h4>Insertar desde Drive</h4><p class="m5small">03 Para estudiantes</p>${['pres','vid'].map(k=>`<button class="avrow" data-ins="${k}">${ico(AVF[k].k)}<span>${esc(AVF[k].n)}</span></button>`).join('')}<div class="m5btnrow"><span style="flex:1"></span><button class="gmb2" id="avInsX">Cancelar</button></div></div></div>`:AVS.dlg==='lnk'?`<div class="m5dlg" role="dialog" aria-label="Agregar enlace"><div><h4>Agregar enlace</h4><label for="avLnkIn">Pega el enlace</label><input type="text" id="avLnkIn" placeholder="https://..."><div class="m5btnrow"><span style="flex:1"></span><button class="gmb2" id="avInsX">Cancelar</button><button class="gmb" id="avLnkOk">Agregar</button></div></div></div>`:''}</div>`},
+ b:()=>{const P=()=>render();
+  const ed=$('#avEdit');if(ed)ed.onclick=()=>{AVS.edit=!AVS.edit;P();emit('av_edit')};
+  $('#avStu').onclick=()=>{AVS.stu=!AVS.stu;if(AVS.stu)AVS.edit=false;P();emit(AVS.stu?'av_stu':'av_stu_off');avCheck()};
+  const d=$('#avInsD');if(d)d.onclick=()=>{AVS.dlg='ins';P();emit('av_ins_open')};
+  const l=$('#avInsL');if(l)l.onclick=()=>{AVS.dlg='lnk';P();emit('av_lnk_open')};
+  const x=$('#avInsX');if(x)x.onclick=()=>{AVS.dlg=null;P()};
+  $$('[data-ins]').forEach(b=>b.onclick=()=>{const k=b.dataset.ins;if(!AVS.emb.includes(k))AVS.emb.push(k);AVS.dlg=null;P();emit('av_emb_'+k);avCheck()});
+  const lo=$('#avLnkOk');if(lo)lo.onclick=()=>{const v=$('#avLnkIn').value.trim();if(!v){toast('Pega el enlace de la actividad.');return}AVS.dlg=null;if(!/\/copy/.test(v)){P();emit('av_lnk_edit');toast(/\/edit/.test(v)?'Ese enlace abre el original. Usa el enlace de copia que preparaste en Drive.':'Pega el enlace de copia de la actividad.');return}AVS.lnk=true;P();emit('av_lnk_ok');avCheck()};
+  const mk=$('#avMkCopy');if(mk)mk.onclick=()=>{toast('Así cada estudiante trabaja en su propia copia.');emit('av_mkcopy')}}};
+const AVX={id:'ax',title:'Tu desafío',
+ intro:`<p>Lleva los materiales de la clase 2 al aula virtual del grupo: la actividad, la presentación y el video.</p><p>Resuelve los mini desafíos:</p>`,
+ items:[['a1','En Drive, comparte la presentación y el video con el grupo como Lector'],['a2','Prepara el enlace de copia de la actividad'],['a3','En el aula virtual, inserta la presentación y agrega el enlace de copia',2],['a4','Mira la página con la vista de estudiante',2]],
+ stage:{2:'Los archivos ya tienen los permisos justos. Ahora ve a la pestaña del aula virtual.'},
+ start:'Empieza en Drive: toca la presentación y presiona Compartir.',
+ react(ev){const o={done:[]};
+  if(ev.startsWith('av_ok_')){const k=ev.slice(6);o.done.push(k);o.msg={a1:'El grupo puede ver la presentación y el video, pero no cambiar los originales.',a2:'Con el enlace de copia, cada estudiante recibe su propia copia de la actividad para completar.',a3:'La presentación se ve dentro de la página y la actividad está a un clic.',a4:'Así la ve tu grupo. Si algo no estuviera compartido, aquí lo notarías.'}[k]}
+  if(ev==='av_share_ok'&&!has('ax','a1'))o.msg='Bien. Haz lo mismo con el otro archivo.';
+  if(ev==='av_share_editor')o.msg='Para mirar alcanza con Lector. Con Editor, cualquiera del grupo podría cambiar o borrar el original.';
+  if(ev==='av_share_none')o.msg='Agrega al grupo o cambia el acceso general.';
+  if(ev==='av_link_open')o.msg='Mira el final del enlace: termina en edit. Cámbialo por copy.';
+  if(ev==='av_link_bad')o.msg='Reemplaza la palabra edit del final por copy y guarda.';
+  if(ev==='av_link_noshare')o.msg='El enlace está listo. Falta compartir la actividad como Lector para que el grupo pueda copiarla.';
+  if(ev==='av_copy_view')o.msg='Para mirar la presentación o el video, el enlace común alcanza. El enlace de copia es para la actividad.';
+  if(ev==='tab_ava'&&!has('ax','a3'))o.msg='Presiona Editar página para sumar los materiales.';
+  if(ev==='av_lnk_edit')o.msg='En la página va el enlace de copia, el que termina en copy.';
+  if(ev==='av_stu'&&AVS.emb.length&&!avShared('pres'))o.msg='El estudiante no puede ver la presentación: vuelve a Drive y compártela como Lector.';
+  return o},
+ win:'¡Lo lograste! Tus materiales están en el aula virtual con los permisos justos, y comprobaste cómo los ve un estudiante.',
+ hint(){if(!has('ax','a1'))return 'En Drive, toca "Regiones del Uruguay", presiona Compartir, agrega al grupo, elige Ver (Lector) y presiona Listo. Repite con el video.';
+  if(!has('ax','a2'))return 'Toca "Clase 2 - Actividad" y presiona Copiar enlace. Cambia edit por copy al final y guarda. La actividad también tiene que estar compartida con el grupo como Lector.';
+  if(!has('ax','a3'))return 'Ve a la pestaña Aula virtual y presiona Editar página. Usa Insertar desde Drive para la presentación y Agregar enlace para pegar el enlace de copia: '+AVURL+'copy';
+  return 'Presiona Vista de estudiante, arriba en la barra del aula.'},
+ show(){if(!has('ax','a1')||!has('ax','a2'))return S.app==='avd'?['#avList','Archivos','top']:['#bt0','Drive','bottom'];if(S.app!=='ava')return ['#bt1','Aula virtual','bottom'];if(!has('ax','a3'))return AVS.edit?['#avIns','Insertar','top']:['#avEdit','Editar página','bottom'];return ['#avStu','Vista de estudiante','bottom']}};
+const GAV=[AVX];
+function avStart(){B={added:true,act:'ins'};avReset('V');S.bt=[{app:'avd'},{app:'ava'}];S.cur=0;S.app='avd';render()}
+const IVAV=[['#avList','Archivos','top','Los materiales de la clase, en la subcarpeta 03 Para estudiantes.'],['#avTb','Acciones','bottom','Con un archivo seleccionado: Compartir y Copiar enlace.'],['#bt1','Aula virtual','bottom','En la otra pestaña está la página del aula virtual del grupo.']];
+const DEM_AV={intro:'Mira cómo se comparte un archivo para que el grupo solo pueda mirarlo. Tú haces cada clic, siguiendo el cartel amarillo.',
+ start:()=>{B={added:true,act:'ins'};avReset('D');S.bt=[{app:'avd'}];S.cur=0;S.app='avd';render()},
+ steps:[{t:'Toca la presentación para seleccionarla.',sel:'[data-af="pres"]',lab:'La presentación',side:'top',ev:'av_sel_pres'},
+ {t:'Presiona <b>Compartir</b>.',sel:'#avShare',lab:'Compartir',ev:'av_share_open'},
+ {t:'Agrega al grupo.',sel:'#shAdd',lab:'El grupo',ev:'sh_add'},
+ {t:'En el permiso, elige <b>Ver (Lector)</b>.',sel:'#shRole',lab:'Permiso',ev:'sh_role'},
+ {t:'Presiona <b>Listo</b>.',sel:'#shOk',lab:'Listo',ev:'av_share_ok'}],
+ end:'El grupo puede ver la presentación, pero no cambiarla. Ahora te toca a ti, con los tres materiales de la clase.'};
+const NOWT=(li,href,lab)=>({h:()=>`<h3>Ahora con tu cuenta</h3><ol>${li.map(x=>`<li>${x}</li>`).join('')}</ol><p><a class="g-btn alt" href="${href}" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">${lab}</a></p>${FIN}`});
+Object.assign(TOURS,{
+ gr:{name:'Graba la presentación modelo',start:grStart,steps:[sStep('Ya corregiste la presentación de Geografía sobre las regiones del Uruguay. Quieres que tus estudiantes la vean antes de la clase, con tu explicación.','Graba un video breve con la presentación, revisa sus subtítulos y compártelo con el grupo.'),iStep(IVGR),demoStep(DEM_GR),chReal(GRX,GGR,grStart),
+  NOWT(['Abre la versión corregida de "Presentación para mejorar" y escribe en las notas lo que vas a decir.','Presiona Grabar, arriba a la derecha, y graba de 1 a 2 minutos. Si prefieres, graba solo tu voz.','Revisa los subtítulos antes de compartir y mira el video como lo vería un estudiante.','Comparte el video con el grupo como Lector.'],'https://slides.google.com','Abrir Presentaciones')]},
+ nb:{name:'Un cuaderno, varios materiales',start:nbStart,steps:[sStep('Para una clase sobre las regiones del Uruguay ya tienes tres fichas verificadas en 02 Materiales de consulta. Quieres preparar con ellas un material para tus estudiantes.','Arma un cuaderno con las tres fichas, comprueba citas, compara un material genérico con uno pensado para tu grupo y corrige lo que no dice la fuente.'),iStep(IVNB),demoStep(DEM_NB),chReal(NBX,GNB,nbStart),
+  NOWT(['Entra a Gemini Notebook con tu cuenta institucional y crea un cuaderno.','Sube las tres fuentes de práctica, o tus recursos verificados.','Genera el mismo material dos veces: sin pedido y con un pedido que diga para quién es, para qué momento y con qué forma.','Compara los dos y revisa cada dato contra las fuentes antes de usarlo.'],'https://notebooklm.google.com','Abrir Gemini Notebook')]},
+ dc:{name:'El esqueleto accesible de tu actividad',start:ddStart,steps:[sStep('Una colega te pasó la actividad de Geografía para la clase 2. Está escrita "a mano": los títulos están agrandados, las consignas numeradas con el teclado, los datos alineados con espacios, el mapa sin descripción y el enlace dice "clic aquí".','Convierte la actividad en un documento accesible.'),iStep(IVDD),demoStep(DEM_DD),chReal(DDX,GDD,ddStart),
+  NOWT(['Abre la actividad de tu clase en Documentos de Google.','Marca los títulos con Título y Título 1 desde el menú de estilos, y mira el esquema en Ver, Mostrar esquema.','Usa Formato, Viñetas y numeración para las consignas, e Insertar, Tabla para los datos.','Para el texto alternativo, clic derecho sobre la imagen y Texto alternativo. Para el enlace, selecciona el texto y presiona Insertar enlace.'],'https://docs.google.com','Abrir Documentos')]},
+ av:{name:'Tus materiales en el aula virtual',start:avStart,steps:[sStep('Los materiales de la clase 2 están en la subcarpeta 03 Para estudiantes: la actividad, la presentación y el video. Ahora tienen que llegar a tus estudiantes por el aula virtual.','Comparte cada material con los permisos justos, súmalos a la página del aula virtual y mírala como la vería un estudiante.'),iStep(IVAV),demoStep(DEM_AV),chReal(AVX,GAV,avStart),
+  NOWT(['En Drive, comparte la presentación y el video con tu grupo como Lector.','Copia el enlace de la actividad y cambia edit por copy al final.','En el aula virtual de tu curso, inserta la presentación o el video en una página y agrega el enlace de copia.','Mira la página como la vería un estudiante: ¿se ve el material?, ¿se abren los enlaces?'],'https://drive.google.com','Abrir Drive')]}});
+
 if(window.self!==window.top){const bn=document.querySelector('.banner .sp');const a=document.createElement('a');a.href=location.href;a.target='_blank';a.rel='noopener';a.textContent='Abrir en pantalla completa ↗';a.style.cssText='color:#fff;border:1px solid #fff8;border-radius:16px;padding:3px 12px;text-decoration:none;font-size:13px';bn.after(a)}
 guideHome();if(!DONE.size)setTimeout(startOnb,150);
 
