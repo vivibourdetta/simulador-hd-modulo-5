@@ -1678,7 +1678,7 @@ APPS.sl={tab:'Presentaciones',url:'slides.google.com (simulado)',h:()=>{const b=
 /* desafío */
 const PRX={id:'px',title:'Tu desafío',
  intro:`<p>Corrige "Presentación para mejorar" con lo que viste en la unidad 5.2.</p><p>Resuelve los mini desafíos, en el orden que quieras:</p>`,
- items:[['p1','Elige un tema sobrio para toda la presentación'],['p2','En la diapositiva 2, deja una sola idea en pantalla y pasa el resto a las notas del orador'],['p3','Usa letra legible en todos los textos: sin letras decorativas y con 24 puntos o más en el texto'],['p4','Pon el texto de la diapositiva 3 sobre un fondo liso'],['p5','Cambia la imagen decorativa de la diapositiva 4 por una que aporte y escribe su texto alternativo'],['p6','Quita las animaciones y mira la presentación completa en modo presentación',2]],
+ items:[['p1','Elige un tema sobrio para toda la presentación'],['p2','En la diapositiva 2, deja una sola idea en pantalla y pasa el resto a las notas del orador'],['p3','Usa letra legible en todos los textos: cambia Impact y Comic Sans por una fuente simple, como Roboto, Arial, Verdana u Open Sans, y deja el texto en 24 puntos o más'],['p4','Pon el texto de la diapositiva 3 sobre un fondo liso'],['p5','Cambia la imagen decorativa de la diapositiva 4 por una que aporte y escribe su texto alternativo'],['p6','Quita las animaciones y mira la presentación completa en modo presentación',2]],
  stage:{2:'La presentación ya se lee mejor. Falta revisar cómo se ve al presentarla.'},
  start:'Empieza por el tema, con el botón Tema de la barra de herramientas.',
  react(ev){const o={done:[]};
@@ -1700,7 +1700,7 @@ const PRX={id:'px',title:'Tu desafío',
  win:'¡Lo lograste! La presentación acompaña lo que dices: una idea por diapositiva, letra legible, buen contraste e imágenes que aportan.',
  hint(){if(!has('px','p1'))return 'Presiona Tema y elige uno liso, como Simple claro o Marea.';
   if(!has('px','p2'))return 'Toca la diapositiva 2 y el cuadro con viñetas. Presiona Cortar, toca las notas del orador y presiona Pegar. Después escribe en el cuadro vacío una sola idea, por ejemplo: "'+PRC.V.idea+'"';
-  if(!has('px','p3'))return 'Revisa cada diapositiva: toca cada texto y mira la fuente y el tamaño en la barra. El título de la 1 usa Impact, el subtítulo y el texto de la 2 usan Comic Sans. Elige Roboto, Arial o Verdana, y 24 o más para el texto.';
+  if(!has('px','p3'))return 'Revisa cada diapositiva: toca cada texto y mira la fuente y el tamaño en la barra. El título de la 1 usa Impact, el subtítulo y el texto de la 2 usan Comic Sans. Elige Roboto, Arial, Verdana u Open Sans, y 24 o más para el texto.';
   if(!has('px','p4'))return 'Toca la diapositiva 3, presiona Fondo y elige un color liso.';
   if(!has('px','p5'))return 'Toca la diapositiva 4 y la imagen. Presiona Reemplazar imagen y elige el mapa o las sierras. Después presiona Texto alternativo y escribe qué muestra.';
   return 'Presiona Animación y quita cada una. Después presiona Presentar y avanza hasta la última diapositiva.'},
