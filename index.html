@@ -1737,7 +1737,17 @@ ONB.splice(0,ONB.length,['.banner','Esto es un simulador: imita Presentaciones, 
 ['#guide','Antes de cada desafío, la guía te ofrece un ejemplo con otro tema, que puedes saltear. En el desafío te muestra la meta, te da devoluciones según lo que pruebas y, si te trabas, una pista.','left'],
 ['.pick .pk','En los ejemplos guiados, un cartel amarillo como este te señala dónde hacer clic.','bottom','demo'],
 [null,'Cada recorrido termina con una propuesta para hacerlo con tu cuenta. No escribas datos personales en el simulador.']);
-sStep=function(sit,des){return {h:()=>`<h3>La situación</h3><p>${sit}</p><div class="g-des"><b>Tu desafío</b>${des}</div><p class="g-small">Primero conoces la pantalla. Antes de cada desafío puedes mirar un ejemplo guiado con otro tema, y después lo resuelves por tu cuenta.</p><p><button class="g-btn" data-next>Conoce la pantalla</button></p>`}};
+sStep=function(sit,des){return {h:()=>`<h3>La situación</h3><p>${sit}</p><div class="g-des"><b>Tu desafío</b>${des}</div><p class="g-small">Si es la primera vez, conoce la pantalla. Si ya la conoces, ve directo al desafío: puedes conocerla cuando quieras con el botón Conocer la pantalla. Antes de cada desafío puedes mirar un ejemplo guiado con otro tema, y después lo resuelves por tu cuenta.</p><p><button class="g-btn" data-next>Conoce la pantalla</button> <button class="g-btn alt" id="skipIv">Ir al desafío</button></p>`,
+ after:()=>{const b=$('#skipIv');if(b)b.onclick=()=>{S.step++;next()}}}};
+function ivPrep(){if(S.app==='gr'&&typeof GRS!=='undefined'&&GRS.mode&&GRS.mode!=='edit'){clearInterval(GRS.tm);GRS.mode='edit';render()}}
+{const _iS=iStep;iStep=function(L){const o=_iS(L),a0=o.after;o.after=()=>{ivPrep();if(a0)a0()};o.ivL=L;return o}}
+function ivList(){const T=S.tour&&TOURS[S.tour];if(!T)return null;const k=T.steps.findIndex(x=>x.ivL);return k>=0&&S.step>k?T.steps[k].ivL:null}
+function ivOverlay(L){if(document.getElementById('ivOv'))return;ivPrep();CH.pause=true;const kids=[...gBody.children];kids.forEach(k=>k.style.display='none');const d=document.createElement('div');d.id='ivOv';gBody.prepend(d);let i=0;
+ const close=()=>{d.remove();kids.forEach(k=>k.style.display='');CH.pause=false;hl();runHL()};
+ const sh=()=>{const x=L[i];d.innerHTML=`<h3>Conoce la pantalla</h3>${DOTS(i,L.length)}<p><b>${x[1]}.</b> ${x[3]}</p><p><button class="g-btn alt" id="ovP">Anterior</button> <button class="g-btn" id="ovS">${i===L.length-1?'Volver adonde estaba':'Siguiente'}</button></p><p><button class="g-btn alt" id="ovX">Volver adonde estaba</button></p>`;hl(x[0],x[1],x[2]);
+  d.querySelector('#ovP').disabled=i===0;d.querySelector('#ovP').onclick=()=>{if(i>0){i--;sh()}};d.querySelector('#ovS').onclick=()=>{if(i===L.length-1){close();return}i++;sh()};d.querySelector('#ovX').onclick=close};
+ sh();gBody.scrollTop=0}
+{const _ss=showStep;showStep=function(){_ss.apply(this,arguments);const L=ivList();if(L&&!document.getElementById('ivBtn')){gBody.insertAdjacentHTML('beforeend','<p><button class="g-btn alt" id="ivBtn">Conocer la pantalla</button></p>');document.getElementById('ivBtn').onclick=()=>ivOverlay(L)}}}
 const TOURS={
 pr:{name:'Corrige la presentación',start:prStart,steps:[
  sStep('Te llega "Presentación para mejorar", una clase de Geografía sobre las regiones del Uruguay. Tiene los errores más frecuentes: un tema recargado, una diapositiva con ocho viñetas, letras decorativas, texto sobre una foto, una imagen que no aporta y animaciones en cada título.','Corrige la presentación para que acompañe la explicación y mírala como la vería el grupo.'),
