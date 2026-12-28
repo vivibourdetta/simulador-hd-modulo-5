@@ -1992,7 +1992,7 @@ const NBMSG={tarj:'Las tarjetas no salen del cuaderno: su menú solo tiene Elimi
  inf:'El informe se exporta a Documentos o a Hojas de cálculo: queda como texto que puedes editar y compartir.'};
 const NBX={id:'nx',title:'Tu desafío',
  intro:`<p>Tu grupo de 8º necesita dos materiales sobre el relieve del Uruguay: un repaso para escuchar en casa y preguntas para responder en el aula virtual, sin entrar al cuaderno. Prepáralos a partir de tres fichas que ya verificaste.</p><p>Resuelve los mini desafíos:</p>`,
- items:[['n1','Agrega las tres fichas como fuentes del cuaderno'],['n2','Haz una pregunta y comprueba dos citas de la respuesta'],['n3','Elige en Studio el formato que sirve para cada necesidad y genéralo con un pedido para tu grupo',2],['n4','Saca los dos materiales del cuaderno: descarga el audio y exporta el cuestionario a Formularios',2],['n5','En el formulario, corrige la pregunta que dice más que la fuente',3],['n6','Para quien no puede escuchar el audio, genera un informe con lo mismo y expórtalo a Documentos',3]],
+ items:[['n1','Agrega las tres fichas como fuentes del cuaderno'],['n2','Haz una pregunta y comprueba dos citas de la respuesta'],['n3','Elige en Studio el formato que sirve para cada necesidad (escuchar en casa y responder en el aula virtual) y genera cada uno con un pedido para tu grupo',2],['n4','Saca los dos materiales del cuaderno: descarga el audio y exporta el cuestionario a Formularios',2],['n5','En el formulario, corrige la pregunta que dice más que la fuente',3],['n6','Para quien no puede escuchar el audio, genera un informe con lo mismo y expórtalo a Documentos',3]],
  stage:{2:'El cuaderno ya trabaja con tus fuentes. Ahora elige los formatos.',3:'Los materiales ya salieron del cuaderno. Ahora revísalos y piensa en quién podría quedar afuera.'},
  start:'Empieza por las fuentes: presiona Agregar, en la columna de la izquierda.',
  react(ev){const o={done:[]};
@@ -2003,11 +2003,15 @@ const NBX={id:'nx',title:'Tu desafío',
   if(ev==='nb_cite'&&!has('nx','n2'))o.msg='Ese fragmento es de donde sale el dato. Comprueba otra cita.';
   if(ev==='nb_gen'&&!has('nx','n3'))o.msg='Este se generó sin pedido: no sabe para qué grupo es. Vuelve a generarlo y escribe un pedido.';
   if(ev.startsWith('nb_gen_per_')||ev.startsWith('nb_gen_')){const k=ev.replace('nb_gen_per_','').replace('nb_gen_','');if(NBMSG[k])o.msg=NBMSG[k]}
+  if((ev==='nb_gen'||ev==='nb_gen_per')&&NB.c==='V'&&!has('nx','n3')){const A=nbHas('audio',1),Q=nbHas('cues',1),pa=nbHas('audio')&&!A,pq=nbHas('cues')&&!Q;
+   const st=A&&Q?'':A?'Ya tienes el repaso para escuchar en casa. Falta el material para responder en el aula virtual'+(pq?': el cuestionario que generaste no tiene pedido, genéralo de nuevo escribiendo para quién es.':', sin entrar al cuaderno.'):Q?'Ya tienes las preguntas para el aula virtual. Falta el repaso para escuchar en casa'+(pa?': el audio que generaste no tiene pedido, genéralo de nuevo escribiendo para quién es.':'.'):'Todavía faltan los dos materiales: uno para escuchar en casa y otro para responder en el aula virtual, cada uno con un pedido para tu grupo.';
+   if(st){window._nbSt=(ev==='nb_gen'?'Este se generó sin pedido, así que no está pensado para tu grupo. ':'')+st}}
   if(ev==='nb_ped_short')o.msg='Un buen pedido dice para quién es el material y qué tiene que tener. Por ejemplo: "Para mi grupo de 8º que repasa en casa, en lenguaje simple y con ejemplos".';
   if(ev==='nb_share')o.msg='Compartir desde el cuaderno no alcanza: tus estudiantes tendrían que tener acceso al cuaderno. Para usar un material solo, descárgalo o expórtalo desde los tres puntos del material.';
   if(ev==='nb_forms'&&!has('nx','n5'))o.msg='Lee cada pregunta. Una dice algo que la ficha 1 no dice: corrígela en el formulario y guarda.';
   if(ev==='nb_fq_save'&&!NB.fixed)o.msg='Todavía hay una pregunta que dice más que la fuente. La ficha 1 habla de lo más alto del país.';
   if(ev==='nb_doc'&&!NB.docx)o.msg='Para quien no escucha el audio sirve un informe, como la guía de estudio, exportado a Documentos.';
+  if(ev.startsWith('nb_gen_')&&ev!=='nb_gen_per'&&window._nbSt&&!has('nx','n3')){o.msg=(o.msg?o.msg+' ':'')+window._nbSt;window._nbSt=null}
   return o},
  win:'¡Lo lograste! Elegiste el formato según el uso, escribiste pedidos para tu grupo, sacaste los materiales del cuaderno, corregiste lo que la fuente no dice y sumaste una versión en texto para que nadie quede afuera.',
  hint(){if(!has('nx','n1'))return 'Presiona Agregar, marca las tres fichas y presiona Insertar.';
