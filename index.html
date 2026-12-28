@@ -1721,10 +1721,10 @@ const DEM_PR={intro:'Mira cómo se hace con otra presentación, sobre el ciclo d
  end:'En pantalla queda una idea y la explicación, en tus notas. Ahora te toca a ti, con la presentación de Geografía.'};
 /* ---------- portada, guía y recorridos del Módulo 5 ---------- */
 openTab=function(app,ev){const i=S.bt.findIndex(t=>t.app===app);if(i>=0){S.cur=i;S.app=app;render()}else{S.bt.push({app});S.cur=S.bt.length-1;S.app=app;render()}if(ev)emit(ev)};
-const M5R=[['pr','5.2 - 12 min','Corrige la presentación','Una clase de Geografía armada con los errores más frecuentes. Mejora el tema, la letra, el contraste y las imágenes, y pasa a las notas el texto que sobra.'],
- ['gr','5.3 - 12 min','Graba la presentación modelo','Escribe un guion en las notas, graba un video breve, corrige los subtítulos automáticos y compártelo.'],
+const M5R=[['pr','5.2 - 10 min','Corrige la presentación','Una clase de Geografía armada con los errores más frecuentes. Mejora el tema, la letra, el contraste y las imágenes, y pasa a las notas el texto que sobra.'],
+ ['gr','5.3 - 10 min','Graba la presentación modelo','Escribe un guion en las notas, graba un video breve, corrige los subtítulos automáticos y compártelo.'],
  ['nb','5.4 - 15 min','Un cuaderno, varios materiales','Arma un cuaderno con tres fuentes oficiales, genera materiales con y sin un pedido pensado para tu grupo, y revisa lo que dice más que la fuente.'],
- ['dc','5.5 - 12 min','El esqueleto accesible de tu actividad','Convierte una actividad escrita "a mano" en un documento accesible: títulos, listas, tabla, texto alternativo y enlaces descriptivos.'],
+ ['dc','5.5 - 10 min','El esqueleto accesible de tu actividad','Convierte una actividad escrita "a mano" en un documento accesible: títulos, listas, tabla, texto alternativo y enlaces descriptivos.'],
  ['av','5.6 - 10 min','Tus materiales en el aula virtual','Comparte con los permisos justos, prepara el enlace de copia, inserta los materiales en una página del aula y mírala como estudiante.']];
 APPS.home={h:()=>`<div class="home"><h1>Simulador del Módulo 5</h1><p class="lead">Producción de materiales digitales multimedia. Practica con presentaciones, una grabación, un cuaderno de fuentes, un documento y un aula virtual. Cada recorrido empieza con la situación y una vista de la pantalla. Antes de cada desafío puedes mirar un ejemplo guiado con otro tema, y después lo resuelves por tu cuenta. Con un recorrido completo de las unidades 5.2 a 5.4 y uno de la 5.5 o la 5.6, el simulador queda completo.</p>
 <div class="pick">${M5R.map(r=>`<button class="pk${TOURS[r[0]]?'':' off'}" data-t="${r[0]}"><em>${r[1]}</em><b>${r[2]}</b><span>${r[3]}</span>${TOURS[r[0]]?'':'<small class="g-small">En preparación</small>'}</button>`).join('')}</div>
