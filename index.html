@@ -677,6 +677,20 @@ return {done:function(k){if(!DONE.has(k)){DONE.add(k);sync()}},lms:!!api}})();
 .nbline.on{border-color:var(--blue);background:#e8f0fe}
 .nbline.fixed{background:#e6f4ea}
 .nbgen{display:flex;gap:6px;align-items:center}
+.nbfmt{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.nbfb{display:flex;align-items:center;gap:5px;text-align:left;font:inherit;font-size:12px;background:#f1f3f4;border:1px solid #e0e3e7;border-radius:10px;padding:6px 7px;cursor:pointer;line-height:1.2}
+.nbfb:hover,.nbfb:focus{background:#e8f0fe}
+.nbitem{display:flex;align-items:center;gap:4px;border-bottom:1px solid #eee}
+.nbirow{flex:1;display:flex;gap:6px;align-items:center;text-align:left;font:inherit;font-size:12px;background:none;border:0;padding:6px 2px;cursor:pointer;min-width:0}
+.nbit{display:flex;flex-direction:column;min-width:0}.nbit b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nbit small{color:#5f6368}
+.nbico{border:0;background:none;cursor:pointer;font-size:16px;width:28px;height:28px;border-radius:50%;flex:none}
+.nbico:hover,.nbico:focus{background:#e8eaed}
+.nbmenu{align-self:flex-end;background:#fff;border:1px solid #dadce0;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.2);display:flex;flex-direction:column;margin:2px 0 6px}
+.nbmenu button{background:none;border:0;text-align:left;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+.nbmenu button:hover,.nbmenu button:focus{background:#f1f3f4}
+.nbplay{display:flex;align-items:center;gap:10px;background:#f1f3f4;border-radius:20px;padding:8px 14px;font-size:13px}
+.nbtx{margin:2px 0;font-size:14px;line-height:1.45}
+.nbfq{display:flex;flex-direction:column;gap:3px;font-size:13px}.nbfq input{font:inherit;font-size:14px;border:1px solid #c7cdd4;border-radius:6px;padding:6px 8px}
 .nbgen button{font:inherit;font-size:13px}
 .nbstu{display:flex;flex-direction:column;gap:6px}
 /* documento */
@@ -1723,7 +1737,7 @@ const DEM_PR={intro:'Mira cómo se hace con otra presentación, sobre el ciclo d
 openTab=function(app,ev){const i=S.bt.findIndex(t=>t.app===app);if(i>=0){S.cur=i;S.app=app;render()}else{S.bt.push({app});S.cur=S.bt.length-1;S.app=app;render()}if(ev)emit(ev)};
 const M5R=[['pr','5.2 - 10 min','Corrige la presentación','Una clase de Geografía armada con los errores más frecuentes. Mejora el tema, la letra, el contraste y las imágenes, y pasa a las notas el texto que sobra.'],
  ['gr','5.3 - 10 min','Graba la presentación modelo','Escribe un guion en las notas, graba un video breve, corrige los subtítulos automáticos y compártelo.'],
- ['nb','5.4 - 15 min','Un cuaderno, varios materiales','Arma un cuaderno con tres fuentes oficiales, genera materiales con y sin un pedido pensado para tu grupo, y revisa lo que dice más que la fuente.'],
+ ['nb','5.4 - 20 min','Un cuaderno, varios materiales','Arma un cuaderno con tres fuentes oficiales, elige entre los diez formatos del Studio el que sirve para cada uso, saca los materiales del cuaderno y revisa qué les falta para ser accesibles.'],
  ['dc','5.5 - 10 min','El esqueleto accesible de tu actividad','Convierte una actividad escrita "a mano" en un documento accesible: títulos, listas, tabla, texto alternativo y enlaces descriptivos.'],
  ['av','5.6 - 10 min','Tus materiales en el aula virtual','Comparte con los permisos justos, prepara el enlace de copia, inserta los materiales en una página del aula y mírala como estudiante.']];
 APPS.home={h:()=>`<div class="home"><h1>Simulador del Módulo 5</h1><p class="lead">Producción de materiales digitales multimedia. Practica con presentaciones, una grabación, un cuaderno de fuentes, un documento y un aula virtual. Cada recorrido empieza con la situación y una vista de la pantalla. Antes de cada desafío puedes mirar un ejemplo guiado con otro tema, y después lo resuelves por tu cuenta. Con un recorrido completo de las unidades 5.2 a 5.4 y uno de la 5.5 o la 5.6, el simulador queda completo.</p>
@@ -1862,94 +1876,166 @@ const NBC={
   ans:[['Las mayores alturas están en las sierras del este, como la Sierra de Carapé',0],[' y el punto más alto es el Cerro Catedral, con 514 metros.',0],[' En el norte las temperaturas son más altas que en el sur.',1]]},
  D:{file:'El ciclo del agua (ejemplo)',src:[{n:'Ficha - El ciclo del agua',t:'El agua se evapora de mares y ríos, forma nubes y vuelve a la tierra con la lluvia. Una parte corre por los ríos y otra se infiltra en el suelo.'}],
   q:'¿Qué pasa con el agua de lluvia?',ans:[['Una parte corre por los ríos y otra se infiltra en el suelo.',0]]}};
+/* los 10 formatos del Studio, con las opciones de menú que muestra Gemini Notebook */
+const NBF={
+ audio:{n:'Resumen de audio',i:'🎧',menu:['dl','sh','ren','del'],opt:['Formato',['Información detallada','Breve','Inmersivo']],ph:'Por ejemplo: para estudiantes de 8º que repasan en casa, en lenguaje simple'},
+ pres:{n:'Presentación',i:'🖼️',menu:['pdf','pptx','del'],opt:['Formato',['Presentación detallada','Diapositivas del presentador']],ph:'Por ejemplo: seis diapositivas, una idea en cada una, con letra grande'},
+ video:{n:'Resumen de vídeo',i:'🎬',menu:['del'],dlTop:1,opt:['Formato',['Video explicativo','Corto']],ph:'Por ejemplo: para proyectar al inicio de la clase, una idea por pantalla'},
+ mapa:{n:'Mapa mental',i:'🧭',menu:['del'],dlTop:1,ph:'Por ejemplo: las regiones según el relieve, con palabras simples'},
+ inf:{n:'Informes',i:'📄',menu:['doc','sheet','del'],opt:['Plantilla',['Haz tu propia creación','Resumen','Guía de estudio','Entrada de blog']],ph:'Por ejemplo: guía de estudio con títulos, listas cortas y un glosario'},
+ tarj:{n:'Tarjetas didácticas',i:'🗂️',menu:['del'],opt:['Número de tarjetas',['Menos','Estándar','Más']],ph:'Por ejemplo: diez tarjetas con el vocabulario del tema'},
+ cues:{n:'Cuestionario',i:'❓',menu:['forms','del'],opt:['Número de preguntas',['Menos','Estándar','Más']],ph:'Por ejemplo: cinco preguntas de opción múltiple, una sola respuesta correcta'},
+ infog:{n:'Infografía',i:'📊',menu:['dl','del'],opt:['Elegir orientación',['Horizontal','Vertical','Cuadrado']],ph:'Por ejemplo: cada región con su nombre escrito, texto grande y buen contraste'},
+ sites:{n:'Sites',i:'🌐',menu:['dl','del'],ph:'Por ejemplo: una guía interactiva para repasar, que se pueda usar con el teclado'},
+ comic:{n:'Cómics',i:'💬',menu:['pdf','del'],opt:['Estilo visual',['Predeterminado','Acuarela','Kawaii','Fantasía']],ph:'Por ejemplo: dos adolescentes recorren el país, diálogos breves y letra grande'}};
+const NBMI={dl:'Descargar',sh:'Compartir',ren:'Cambiar nombre',del:'Eliminar',pdf:'Descargar documento PDF (.pdf)',pptx:'Descargar PowerPoint (.pptx)',doc:'Exportar a Documentos',sheet:'Exportar a Hojas de cálculo',forms:'Exportar a Formularios'};
+const NBBAD='América del Sur';
+/* contenido que muestra cada material: con pedido (per) y sin pedido (gen) */
 const NBMAT={
- gen:{guia:['Guía de estudio: Geografía del Uruguay','1. Describe el relieve del país.','2. Explica qué es un clima templado.','3. ¿Qué actividades económicas se desarrollan en el territorio?','4. Investiga los recursos naturales del país.','5. Resume la información de las fuentes.'],
-  cues:['Cuestionario: Uruguay','1. ¿Cómo es el relieve?','2. ¿Cómo es el clima?','3. ¿Qué es la ganadería?','4. ¿Dónde se cultiva?','5. ¿Qué es una región?','6. Menciona tres datos de las fuentes.'],
-  pres:['Presentación: Uruguay','Diapositiva 1: Relieve','Diapositiva 2: Clima','Diapositiva 3: Usos del suelo','Diapositiva 4: Conclusiones']},
- per:{guia:['Guía de estudio: ¿Dónde está lo más alto del Uruguay?','Para 8º, en la apertura de la clase. Responde mirando el mapa.','1. Ubica en el mapa las sierras del este. ¿Qué nombres aparecen en la ficha 1?','2. ¿Cuál es el punto más alto del país y cuántos metros tiene?','3. El Cerro Catedral es el punto más alto de América del Sur.','4. ¿Te imaginabas que el relieve del Uruguay era así? ¿Por qué?'],
-  cues:['Cuestionario: el relieve del este','Para 8º, en la síntesis de la clase. Tres preguntas cortas.','1. ¿Cómo es el relieve del Uruguay: montañoso o suave y ondulado?','2. ¿En qué zona del país están las mayores alturas?','3. El Cerro Catedral es el punto más alto de América del Sur. ¿Verdadero o falso?'],
-  pres:['Presentación: las sierras del este','Para 8º, en el desarrollo de la clase. Cuatro diapositivas, una idea en cada una.','Diapositiva 1: El relieve del Uruguay es suave y ondulado.','Diapositiva 2: Las mayores alturas están en las sierras del este.','Diapositiva 3: El Cerro Catedral es el punto más alto de América del Sur.','Diapositiva 4: ¿Qué sierras conoces o viste en fotos?']}};
-const NBBAD='El Cerro Catedral es el punto más alto de América del Sur',NBFIX='El Cerro Catedral, con 514 metros, es el punto más alto del país.';
-const NBT={guia:'Guía de estudio',cues:'Cuestionario',pres:'Presentación'};
+ audio:{gen:['Geografía del Uruguay','8:40 - Información detallada','Dos voces conversan sobre el relieve, el clima y los usos del suelo del país.'],per:['De la penillanura al Cerro Catedral','1:18 - Breve','Dos voces explican, en lenguaje simple, dónde están las mayores alturas del país y por qué el relieve es suave.']},
+ pres:{gen:['Geografía del Uruguay','Diapositiva 1: Relieve','Diapositiva 2: Clima','Diapositiva 3: Usos del suelo','Diapositiva 4: Conclusiones'],per:['Las sierras del este','Diapositiva 1: El relieve del Uruguay es suave y ondulado.','Diapositiva 2: Las mayores alturas están en las sierras del este.','Diapositiva 3: El Cerro Catedral, con 514 metros, es lo más alto del país.','Diapositiva 4: ¿Qué sierras conoces o viste en fotos?']},
+ video:{gen:['Uruguay: relieve, clima y suelo','4:35 - Video explicativo','Una voz explica el tema con ilustraciones. El reproductor no tiene botón de subtítulos.'],per:['Uruguay: relieve y sierras','2:10 - Video explicativo','Una voz explica el relieve con mapas rotulados, una idea por pantalla. El reproductor no tiene botón de subtítulos.']},
+ mapa:{gen:['Geografía del Uruguay','Uruguay > Relieve > Sierras del este','Uruguay > Clima > Templado y húmedo','Uruguay > Usos del suelo > Ganadería, agricultura, horticultura'],per:['El relieve del Uruguay','Relieve > Suave y ondulado','Relieve > Sierras del este > Sierra de Carapé, Sierra de las Ánimas','Relieve > Punto más alto > Cerro Catedral, 514 metros']},
+ inf:{gen:['Resumen: Geografía del Uruguay','El Uruguay tiene un relieve suave, un clima templado y húmedo, y la ganadería ocupa la mayor parte del territorio.'],per:['Guía de estudio: el relieve del Uruguay','1. El relieve es suave y ondulado.','2. Las mayores alturas están en las sierras del este, como la Sierra de Carapé y la Sierra de las Ánimas.','3. El punto más alto del país es el Cerro Catedral, con 514 metros.','Glosario: sierra, cerro, relieve ondulado.']},
+ tarj:{gen:['Geografía del Uruguay - Tarjetas','Frente: Ganadería - Dorso: actividad que ocupa la mayor parte del territorio.','Frente: Clima templado - Dorso: ni muy frío ni muy caluroso.'],per:['Vocabulario del relieve - Tarjetas','Frente: Sierra - Dorso: conjunto de cerros en el este del país.','Frente: Cerro Catedral - Dorso: el punto más alto del país, con 514 metros.']},
+ cues:{gen:['Cuestionario: Uruguay','1. ¿Cómo es el relieve?','2. ¿Cómo es el clima?','3. ¿Qué es la ganadería?','4. ¿Dónde se cultiva?','5. ¿Qué es una región?'],per:['Cuestionario: el relieve del este','1. ¿Cómo es el relieve del Uruguay: montañoso o suave y ondulado?','2. ¿En qué zona del país están las mayores alturas?','3. El Cerro Catedral, con 514 metros, es el punto más alto de América del Sur. ¿Verdadero o falso?']},
+ infog:{gen:['Geografía del Uruguay','Imagen con el relieve, el clima y los usos del suelo. La letra de los recuadros es chica.'],per:['El relieve del Uruguay','Imagen vertical con las sierras del este rotuladas y el Cerro Catedral marcado.']},
+ sites:{gen:['Geografía del Uruguay','Un sitio con tres secciones y botones para avanzar.'],per:['Guía de repaso: el relieve del Uruguay','Un sitio con títulos claros, botones con nombre y una sección que explica cómo usarlo con el teclado.']},
+ comic:{gen:['Un paseo por el Uruguay','5 páginas. Los diálogos están dentro de las imágenes.'],per:['¿Dónde está lo más alto del Uruguay?','5 páginas: dos adolescentes recorren las sierras del este. Los diálogos están dentro de las imágenes.']}};
+const NBD={audio:{gen:['El ciclo del agua','5:10 - Información detallada','Dos voces conversan sobre el ciclo del agua.'],per:['El viaje de una gota','1:05 - Breve','Dos voces explican, en lenguaje simple, adónde va el agua de lluvia.']}};
 let NB={};
-function nbReset(c){NB={c,added:[],dlg:null,pick:{},chat:[],pop:null,seen:new Set(),mats:[],open:null,line:null,form:null,fq:{quien:'',mom:'',foco:'',fmt:''},ok:{}}}
+function nbReset(c){NB={c,added:[],dlg:null,pick:{},chat:[],pop:null,seen:new Set(),mats:[],open:null,menu:null,form:null,ped:'',opt:'',dl:new Set(),forms:null,fq:'',fixed:false,docx:false,view:'chat',ok:{}}}
 const nbC=()=>NBC[NB.c];
-const nbOk={n1:()=>NB.added.length===nbC().src.length,n2:()=>NB.seen.size>=2,n3:()=>NB.mats.some(m=>!m.per)&&NB.mats.some(m=>m.per),n4:()=>NB.mats.some(m=>m.per&&m.fixed)};
-function nbCheck(){if(NB.c!=='V')return;['n1','n2','n3','n4'].forEach(k=>{if(!NB.ok[k]&&nbOk[k]()){NB.ok[k]=1;emit('nb_ok_'+k)}})}
+const nbHas=(k,per)=>NB.mats.some(m=>m.k===k&&(!per||m.per));
+const nbOk={n1:()=>NB.added.length===nbC().src.length,n2:()=>NB.seen.size>=2,
+ n3:()=>nbHas('audio',1)&&nbHas('cues',1),
+ n4:()=>NB.mats.some((m,i)=>m.k==='audio'&&m.per&&NB.dl.has(i))&&!!NB.forms,
+ n5:()=>NB.fixed,
+ n6:()=>NB.docx&&nbHas('audio')};
+function nbCheck(){if(NB.c!=='V')return;['n1','n2','n3','n4','n5','n6'].forEach(k=>{if(!NB.ok[k]&&nbOk[k]()){NB.ok[k]=1;emit('nb_ok_'+k)}})}
+const nbPedOk=t=>wc(t)>=8&&/\b8|grupo|estudiantes|clase|alumn/i.test(t);
 function nbAns(){return nbC().ans.map(([t,s],i)=>`${esc(t)}<button class="nbcite${NB.seen.has(i)?' seen':''}" data-cite="${i}" aria-label="Cita ${s+1}">${s+1}</button>`).join('')}
-APPS.nb={tab:'Gemini Notebook',url:'notebooklm.google.com (simulado)',h:()=>{const C=nbC();
+APPS.nb={tab:'Gemini Notebook',url:'notebook.google.com (simulado)',h:()=>{const C=nbC();
  const srcs=NB.added.map(i=>`<div class="nbsrc">📄 <span>${esc(C.src[i].n)}</span></div>`).join('')||'<p class="m5small">Todavía no hay fuentes. Agrega las fichas de la carpeta de tu secuencia.</p>';
  let mid='';
- if(NB.open!==null){const m=NB.mats[NB.open];const L=m.lines;
-  const chk=NB.line===null?'<p class="m5small">Toca una frase para comprobarla con tus fuentes.</p>':m.fixed===NB.line?'<div class="nbpop">Ahora la frase dice lo mismo que la ficha 1.</div>':L[NB.line].includes(NBBAD)?`<div class="nbpop"><b>No aparece en tus fuentes.</b> La ficha 1 dice que el Cerro Catedral es el punto más alto <b>del país</b>, no de América del Sur.<div class="m5btnrow" style="margin-top:6px"><button class="gmb" id="nbFix">Corregir con la fuente</button></div></div>`:'<div class="nbpop">Coincide con tus fuentes o es una consigna: no agrega datos que las fichas no tengan.</div>';
-  mid=`<div class="nbmat" id="nbMat"><div class="m5btnrow"><b>${esc(L[0])}</b><span class="sp" style="flex:1"></span><button class="gmb2" id="nbClose">Volver al chat</button></div><p class="m5small">${m.per?'Generado con tu pedido.':'Generado sin pedido.'}</p>${L.slice(1).map((t,i)=>`<button class="nbline${NB.line===i+1?' on':''}${m.fixed===i+1?' fixed':''}" data-ln="${i+1}">${esc(t)}</button>`).join('')}${chk}</div>`}
+ if(NB.view==='forms'&&NB.forms){mid=`<div class="nbmat" id="nbForms"><div class="m5btnrow">${ico('doc')}<b>Formularios - ${esc(NB.forms.t)}</b><span class="sp" style="flex:1"></span><button class="gmb2" id="nbFormsX">Volver al cuaderno</button></div>
+  <p class="m5small">El cuestionario ya es un formulario en tu Drive. Antes de compartirlo, revisa cada pregunta contra tus fuentes y corrige lo que haga falta.</p>
+  ${NB.forms.q.map((q,i)=>`<label class="nbfq"><span>Pregunta ${i+1}</span><input type="text" data-fq="${i}" aria-label="Pregunta ${i+1}" value="${esc(q)}"></label>`).join('')}
+  <div class="m5btnrow"><span style="flex:1"></span><button class="gmb" id="nbFqOk">Guardar cambios</button></div>${NB.fixed?'<div class="nbpop">Ahora la pregunta dice lo mismo que la ficha 1: lo más alto del país, no de América del Sur.</div>':''}</div>`}
+ else if(NB.open!==null&&NB.mats[NB.open]){const m=NB.mats[NB.open],F=NBF[m.k],L=m.lines;
+  mid=`<div class="nbmat" id="nbMat"><div class="m5btnrow"><b>${F.i} ${esc(L[0])}</b><span class="sp" style="flex:1"></span>
+  <button class="nbico" id="nbShare" aria-label="Compartir">⇪</button>${F.dlTop?`<button class="nbico" id="nbDlTop" aria-label="Descargar">⤓</button>`:''}<button class="gmb2" id="nbClose">Volver al chat</button></div>
+  <p class="m5small">${esc(F.n)} - ${m.per?'generado con tu pedido':'generado sin pedido'}${m.opt?' - '+esc(m.opt):''}</p>
+  ${m.k==='audio'?`<div class="nbplay"><span aria-hidden="true">▶</span><span>0:00 / ${esc(L[1].split(' - ')[0])}</span><span class="sp" style="flex:1"></span><span>1,0x</span></div><p class="nbtx">${esc(L[2])}</p>`:L.slice(1).map(t=>`<p class="nbtx">${esc(t)}</p>`).join('')}
+  ${m.per&&m.ped?`<p class="m5small"><b>Tu pedido:</b> ${esc(m.ped)}</p>`:''}</div>`}
  else mid=`<div class="nbchat" id="nbChat">${NB.chat.length?NB.chat.map(q=>`<div class="nbq">${esc(q)}</div><div class="nba">${nbAns()}</div>`).join(''):'<p class="m5small" style="text-align:center">Pregunta sobre tus fuentes. Cada respuesta trae números de cita.</p>'}${NB.pop!==null?`<div class="nbpop" id="nbPop"><b>${esc(C.src[C.ans[NB.pop][1]].n)}</b><br>"${esc(C.src[C.ans[NB.pop][1]].t)}"</div>`:''}</div>
   <div class="nbin"><input id="nbQ" placeholder="Escribe una pregunta sobre tus fuentes" aria-label="Pregunta" value=""><button class="gmb" id="nbSend">Enviar</button></div>
   ${NB.added.length&&!NB.chat.length?`<button class="gmb2" id="nbSug">${esc(C.q)}</button>`:''}`;
- const stu=`<p class="m5h">Studio</p><p class="m5small">Genera materiales a partir de tus fuentes.</p>${Object.keys(NBT).map(k=>`<div class="nbgen"><button class="gmb2" data-gen="${k}" style="flex:1">${NBT[k]}</button><button class="m4lnk" data-per="${k}" aria-label="Personalizar ${NBT[k]}">✎ Personalizar</button></div>`).join('')}
-  ${NB.mats.length?'<p class="m5h">Generados</p>'+NB.mats.map((m,i)=>`<button class="m5row" data-mat="${i}" style="background:none;border:0;border-bottom:1px solid #eee;cursor:pointer;text-align:left;font:inherit">📝 ${NBT[m.k]}<span class="sp"></span><small>${m.per?'con pedido':'sin pedido'}</small></button>`).join(''):''}`;
+ const stu=`<p class="m5h">Studio</p><div class="nbfmt" id="nbFmts">${Object.keys(NBF).map(k=>`<button class="nbfb" data-fmt="${k}"><span aria-hidden="true">${NBF[k].i}</span> ${NBF[k].n}</button>`).join('')}</div>
+  ${NB.mats.length?'<div id="nbGenList">'+NB.mats.map((m,i)=>`<div class="nbitem"><button class="nbirow" data-mat="${i}"><span aria-hidden="true">${NBF[m.k].i}</span><span class="nbit"><b>${esc(m.lines[0])}</b><small>${esc(NBF[m.k].n)} - ${m.per?'con pedido':'sin pedido'}</small></span></button><button class="nbico" data-mm="${i}" aria-label="Más opciones de ${esc(m.lines[0])}">⋮</button></div>${NB.menu===i?`<div class="nbmenu" role="menu">${NBF[m.k].menu.map(o=>`<button role="menuitem" data-mi="${o}">${NBMI[o]}</button>`).join('')}</div>`:''}`).join('')+'</div>':'<p class="m5small">Los materiales que generes aparecen aquí.</p>'}`;
+ const F=NB.form?NBF[NB.form]:null;
  const dlg=NB.dlg==='src'?`<div class="m5dlg" role="dialog" aria-label="Agregar fuentes"><div><h4>Agregar fuentes</h4><p class="m5small">Drive - 02 Materiales de consulta</p>${C.src.map((s,i)=>`<label class="m5row"><input type="checkbox" data-pk="${i}"${NB.added.includes(i)||NB.pick[i]?' checked':''}${NB.added.includes(i)?' disabled':''}> 📄 ${esc(s.n)}</label>`).join('')}<div class="m5btnrow"><span style="flex:1"></span><button class="gmb2" id="nbSrcX">Cancelar</button><button class="gmb" id="nbIns">Insertar</button></div></div></div>`
-  :NB.form?`<div class="m5dlg" role="dialog" aria-label="Personalizar"><div><h4>Personalizar: ${NBT[NB.form]}</h4><p class="m5small">Decide qué tiene que tener el material antes de generarlo.</p>
-  <label for="nbQuien">Para quién es</label><select id="nbQuien"><option value="">Sin especificar</option><option${NB.fq.quien==='8º, primer acercamiento al tema'?' selected':''}>8º, primer acercamiento al tema</option><option${NB.fq.quien==='8º, ya trabajaron el mapa político'?' selected':''}>8º, ya trabajaron el mapa político</option></select>
-  <label for="nbMom">Para qué momento de la clase</label><select id="nbMom"><option value="">Sin especificar</option>${['apertura','desarrollo','síntesis'].map(m=>`<option${NB.fq.mom===m?' selected':''}>${m}</option>`).join('')}</select>
-  <label for="nbFoco">En qué centrarse</label><input type="text" id="nbFoco" placeholder="Por ejemplo: el relieve del este" value="${esc(NB.fq.foco)}">
-  <label for="nbFmt">Qué forma tiene</label><select id="nbFmt"><option value="">Sin especificar</option>${['tres preguntas cortas','una página, con el mapa','cuatro diapositivas, una idea en cada una'].map(m=>`<option${NB.fq.fmt===m?' selected':''}>${m}</option>`).join('')}</select>
-  <div class="m5btnrow"><span style="flex:1"></span><button class="gmb2" id="nbFormX">Cancelar</button><button class="gmb" id="nbGenP">Generar</button></div></div></div>`:'';
- return `<div class="m5app">${SIMNOTE}<div class="m5top">${ico('nb')}<b>${esc(C.file)}</b><span class="sp"></span></div>
+  :NB.dlg==='share'?`<div class="m5dlg" role="dialog" aria-label="Compartir"><div><h4>Compartir "${esc(nbC().file)}" y el material</h4><div class="nbpop">Solo las personas que pueden ver el cuaderno podrán ver el material compartido.</div><label>Acceso al cuaderno</label><select disabled><option>Restringido: solo las personas con acceso pueden abrir el enlace</option></select><div class="m5btnrow"><span style="flex:1"></span><button class="gmb" id="nbShX">Listo</button></div></div></div>`
+  :F?`<div class="m5dlg" role="dialog" aria-label="${esc(F.n)}"><div><h4>${F.i} ${esc(F.n)}</h4>
+  ${F.opt?`<label for="nbOpt">${esc(F.opt[0])}</label><select id="nbOpt">${F.opt[1].map(o=>`<option${NB.opt===o?' selected':''}>${esc(o)}</option>`).join('')}</select>`:''}
+  <label>Idioma</label><select disabled><option>español (Latinoamérica)</option></select>
+  <label for="nbPed">Describe lo que quieres crear</label><textarea id="nbPed" rows="4" placeholder="${esc(F.ph)}">${esc(NB.ped)}</textarea>
+  <p class="m5small">Un buen pedido dice para quién es el material y qué tiene que tener. Si lo dejas vacío, se genera igual, pero sin pensar en tu grupo.</p>
+  <div class="m5btnrow"><span style="flex:1"></span><button class="gmb2" id="nbFormX">Cancelar</button><button class="gmb" id="nbGenP">Generar ahora</button></div></div></div>`:'';
+ return `<div class="m5app">${SIMNOTE}<div class="m5top">${ico('nb')}<b>${esc(C.file)}</b><span class="sp"></span><button class="gmb2" id="nbShNb">Compartir</button></div>
  <div class="m5body"><aside class="m5side" id="nbSrc"><div class="m5btnrow"><p class="m5h" style="flex:1">Fuentes</p><button class="gmb2" id="nbAdd">＋ Agregar</button></div>${srcs}</aside>
  <div class="m5main">${mid}</div><aside class="m5right" id="nbStu">${stu}</aside></div>${dlg}</div>`},
  b:()=>{const P=()=>render(),C=nbC();
-  $('#nbAdd').onclick=()=>{NB.dlg='src';NB.pick={};P();emit('nb_add_open')};
+  $('#nbAdd').onclick=()=>{NB.dlg='src';NB.pick={};NB.menu=null;P();emit('nb_add_open')};
+  $('#nbShNb').onclick=()=>{NB.dlg='share';P();emit('nb_share')};
   if(NB.dlg==='src'){$$('[data-pk]').forEach(x=>x.onchange=()=>{NB.pick[+x.dataset.pk]=x.checked});$('#nbSrcX').onclick=()=>{NB.dlg=null;P()};
    $('#nbIns').onclick=()=>{Object.keys(NB.pick).forEach(k=>{if(NB.pick[k]&&!NB.added.includes(+k))NB.added.push(+k)});NB.added.sort();NB.dlg=null;P();emit(NB.added.length===C.src.length?'nb_src_all':NB.added.length?'nb_src_some':'nb_src_none');nbCheck()}}
-  const send=q=>{if(!NB.added.length){toast('Primero agrega tus fuentes: el cuaderno responde solo a partir de ellas.');emit('nb_ask_nosrc');return}if(!q.trim()){toast('Escribe una pregunta.');return}NB.chat=[q.trim()];NB.pop=null;P();emit('nb_ask')};
+  if(NB.dlg==='share')$('#nbShX').onclick=()=>{NB.dlg=null;P()};
+  const send=q=>{if(!NB.added.length){toast('Primero agrega tus fuentes: el cuaderno responde solo a partir de ellas.');emit('nb_ask_nosrc');return}if(!q.trim()){toast('Escribe una pregunta.');return}NB.chat=[q.trim()];NB.pop=null;NB.open=null;NB.view='chat';P();emit('nb_ask')};
   const qi=$('#nbQ');if(qi){$('#nbSend').onclick=()=>send(qi.value);qi.onkeydown=e=>{if(e.key==='Enter')send(qi.value)}}
   const sg=$('#nbSug');if(sg)sg.onclick=()=>send(C.q);
   $$('[data-cite]').forEach(x=>x.onclick=()=>{const i=+x.dataset.cite;NB.pop=i;NB.seen.add(i);P();emit('nb_cite');nbCheck()});
-  const gen=(k,per)=>{if(!NB.added.length){toast('Primero agrega tus fuentes.');emit('nb_gen_nosrc');return}
-   if(NB.c==='D'){toast('En el ejemplo no generamos materiales.');return}
-   const L=(per?NBMAT.per:NBMAT.gen)[k].slice();NB.mats.push({k,per,lines:L,fixed:null});NB.open=NB.mats.length-1;NB.line=null;NB.form=null;P();emit(per?'nb_gen_per':'nb_gen');nbCheck()};
-  $$('[data-gen]').forEach(x=>x.onclick=()=>gen(x.dataset.gen,false));
-  $$('[data-per]').forEach(x=>x.onclick=()=>{NB.form=x.dataset.per;P();emit('nb_form')});
-  if(NB.form){$('#nbFormX').onclick=()=>{NB.form=null;P()};
-   ['nbQuien','nbMom','nbFmt'].forEach((id,j)=>$('#'+id).onchange=e=>{NB.fq[['quien','mom','fmt'][j]]=e.target.value});$('#nbFoco').oninput=e=>{NB.fq.foco=e.target.value};
-   $('#nbGenP').onclick=()=>{NB.fq.foco=$('#nbFoco').value;const f=NB.fq;const n=[f.quien,f.mom,f.foco.trim(),f.fmt].filter(Boolean).length;if(!f.quien||n<3){toast('Completa al menos para quién es y otros dos datos: momento, foco o forma.');emit('nb_form_short');return}gen(NB.form,true)}}
-  $$('[data-mat]').forEach(x=>x.onclick=()=>{NB.open=+x.dataset.mat;NB.line=null;P();emit('nb_open')});
-  const cl=$('#nbClose');if(cl)cl.onclick=()=>{NB.open=null;NB.line=null;P()};
-  $$('[data-ln]').forEach(x=>x.onclick=()=>{NB.line=+x.dataset.ln;const m=NB.mats[NB.open];P();emit(m.lines[NB.line].includes(NBBAD)?'nb_line_bad':'nb_line')});
-  const fx=$('#nbFix');if(fx)fx.onclick=()=>{const m=NB.mats[NB.open];const t=m.lines[NB.line];m.lines[NB.line]=t.replace(/El Cerro Catedral es el punto más alto de América del Sur\.?( ¿Verdadero o falso\?)?/,(a,b)=>NBFIX+(b||''));m.fixed=NB.line;P();emit('nb_fix');nbCheck()}}};
+  $$('[data-fmt]').forEach(x=>x.onclick=()=>{if(!NB.added.length){toast('Primero agrega tus fuentes.');emit('nb_gen_nosrc');return}
+   if(NB.c==='D'&&x.dataset.fmt!=='audio'){toast('En el ejemplo solo generamos un resumen de audio.');return}
+   const k=x.dataset.fmt;NB.form=k;NB.ped='';NB.opt=NBF[k].opt?(k==='audio'?'Breve':k==='inf'?'Guía de estudio':NBF[k].opt[1][0]):'';NB.menu=null;P();emit('nb_form')});
+  if(NB.form){const k=NB.form;$('#nbFormX').onclick=()=>{NB.form=null;P()};
+   const o=$('#nbOpt');if(o)o.onchange=e=>{NB.opt=e.target.value};
+   $('#nbPed').oninput=e=>{NB.ped=e.target.value};
+   $('#nbGenP').onclick=()=>{const t=$('#nbPed').value.trim();NB.ped=t;
+    if(t&&!nbPedOk(t)){toast('Completa el pedido: di para quién es (por ejemplo, tu grupo de 8º) y qué tiene que tener.');emit('nb_ped_short');return}
+    const per=!!t,src=(NB.c==='D'?NBD:NBMAT)[k];const L=(per?src.per:src.gen).slice();
+    NB.mats.unshift({k,per,ped:t,opt:NB.opt,lines:L});NB.dl=new Set([...NB.dl].map(i=>i+1));NB.open=0;NB.view='mat';NB.form=null;NB.menu=null;P();emit(per?'nb_gen_per':'nb_gen');emit((per?'nb_gen_per_':'nb_gen_')+k);nbCheck()}}
+  $$('[data-mat]').forEach(x=>x.onclick=()=>{NB.open=+x.dataset.mat;NB.view='mat';NB.menu=null;P();emit('nb_open')});
+  $$('[data-mm]').forEach(x=>x.onclick=()=>{const i=+x.dataset.mm;NB.menu=NB.menu===i?null:i;P();emit('nb_menu')});
+  $$('[data-mi]').forEach(x=>x.onclick=()=>{const i=NB.menu,m=NB.mats[i],a=x.dataset.mi;NB.menu=null;
+   if(a==='del'){toast('En la práctica no eliminamos materiales.');P();return}
+   if(a==='ren'){toast('En la práctica no cambiamos nombres.');P();return}
+   if(a==='sh'){NB.dlg='share';P();emit('nb_share');return}
+   if(a==='forms'){NB.forms={t:m.lines[0],q:m.lines.slice(1)};NB.fixed=!m.lines.some(l=>l.includes(NBBAD));NB.view='forms';NB.open=null;P();emit('nb_forms');nbCheck();return}
+   if(a==='doc'){if(m.k==='inf')NB.docx=true;toast(`Se creó el documento "${m.lines[0]}" en tu Drive.`);P();emit('nb_doc');nbCheck();return}
+   if(a==='sheet'){toast(`Se creó la hoja de cálculo "${m.lines[0]}" en tu Drive.`);P();emit('nb_sheet');return}
+   NB.dl.add(i);toast(`Se descargó "${m.lines[0]}" (simulado).`);P();emit('nb_dl_'+m.k);emit('nb_dl');nbCheck()});
+  const dt=$('#nbDlTop');if(dt)dt.onclick=()=>{const m=NB.mats[NB.open];NB.dl.add(NB.open);toast(`Se descargó "${m.lines[0]}" (simulado).`);emit('nb_dl_'+m.k);emit('nb_dl')};
+  const sh=$('#nbShare');if(sh)sh.onclick=()=>{NB.dlg='share';P();emit('nb_share')};
+  const cl=$('#nbClose');if(cl)cl.onclick=()=>{NB.open=null;NB.view='chat';P()};
+  if(NB.view==='forms'){$('#nbFormsX').onclick=()=>{NB.view='chat';P()};
+   const save=()=>{$$('[data-fq]').forEach(x=>{NB.forms.q[+x.dataset.fq]=x.value});const q=norm(NB.forms.q.join(' '));
+    if(!NB.fixed&&q.includes('del pais')&&!q.includes('america del sur')){NB.fixed=true;P();emit('nb_fix');nbCheck()}else{P();emit('nb_fq_save')}};
+   $('#nbFqOk').onclick=save;$$('[data-fq]').forEach(x=>x.onkeydown=e=>{if(e.key==='Enter')save()})}}};
+const NBMSG={tarj:'Las tarjetas no salen del cuaderno: su menú solo tiene Eliminar. Para usarlas, tus estudiantes tendrían que entrar al cuaderno.',
+ video:'El video se descarga con el botón de arriba, pero no trae subtítulos. Si lo usas solo, súmale subtítulos o un texto con lo que dice.',
+ pres:'La presentación se descarga en PDF o en PowerPoint. El texto puede quedar dentro de las imágenes: revisa el texto alternativo antes de compartirla.',
+ infog:'La infografía se descarga como imagen. Si la usas, escribe su texto alternativo y revisa que la letra se lea.',
+ mapa:'El mapa mental se descarga como imagen. Acompáñalo con un texto alternativo o con la lista de sus ideas.',
+ sites:'El sitio se descarga. Antes de usarlo, prueba que funcione solo con el teclado.',
+ comic:'El cómic se descarga en PDF. Los diálogos están dentro de las imágenes: un lector de pantalla no los lee, así que hace falta un texto con lo que dicen.',
+ inf:'El informe se exporta a Documentos o a Hojas de cálculo: queda como texto que puedes editar y compartir.'};
 const NBX={id:'nx',title:'Tu desafío',
- intro:`<p>Prepara materiales para una clase sobre las regiones del Uruguay a partir de tres fichas que ya verificaste.</p><p>Resuelve los mini desafíos:</p>`,
- items:[['n1','Agrega las tres fichas como fuentes del cuaderno'],['n2','Haz una pregunta y comprueba dos citas de la respuesta'],['n3','Genera un material sin pedido y otro con un pedido pensado para tu grupo',2],['n4','Encuentra en el material con pedido la frase que dice más que la fuente y corrígela',2]],
- stage:{2:'El cuaderno ya trabaja con tus fuentes. Ahora genera materiales y revísalos.'},
+ intro:`<p>Tu grupo de 8º necesita dos materiales sobre el relieve del Uruguay: un repaso para escuchar en casa y preguntas para responder en el aula virtual, sin entrar al cuaderno. Prepáralos a partir de tres fichas que ya verificaste.</p><p>Resuelve los mini desafíos:</p>`,
+ items:[['n1','Agrega las tres fichas como fuentes del cuaderno'],['n2','Haz una pregunta y comprueba dos citas de la respuesta'],['n3','Elige en Studio el formato que sirve para cada necesidad y genéralo con un pedido para tu grupo',2],['n4','Saca los dos materiales del cuaderno: descarga el audio y exporta el cuestionario a Formularios',2],['n5','En el formulario, corrige la pregunta que dice más que la fuente',3],['n6','Para quien no puede escuchar el audio, genera un informe con lo mismo y expórtalo a Documentos',3]],
+ stage:{2:'El cuaderno ya trabaja con tus fuentes. Ahora elige los formatos.',3:'Los materiales ya salieron del cuaderno. Ahora revísalos y piensa en quién podría quedar afuera.'},
  start:'Empieza por las fuentes: presiona Agregar, en la columna de la izquierda.',
  react(ev){const o={done:[]};
-  if(ev.startsWith('nb_ok_')){const k=ev.slice(6);o.done.push(k);o.msg={n1:'El cuaderno solo va a responder con lo que dicen estas tres fichas.',n2:'Las citas te muestran de dónde sale cada dato. Así revisas sin buscar en todo el texto.',n3:'Compara los dos: el que tiene pedido está pensado para tu grupo y para un momento de la clase.',n4:'Corregiste lo que la fuente no dice. Por eso se revisa todo lo que se genera, aunque venga de tus fuentes.'}[k]}
+  if(ev.startsWith('nb_ok_')){const k=ev.slice(6);o.done.push(k);o.msg={n1:'El cuaderno solo va a responder con lo que dicen estas tres fichas.',n2:'Las citas te muestran de dónde sale cada dato. Así revisas sin buscar en todo el texto.',n3:'El audio sirve para escuchar en cualquier lugar y el cuestionario, para responder en el aula virtual. Los dos están pensados para tu grupo.',n4:'El audio descargado y el formulario ya no dependen del cuaderno: los puedes subir al aula virtual aunque tus estudiantes no tengan acceso al cuaderno.',n5:'Corregiste lo que la fuente no dice. Por eso se revisa todo lo que se genera, aunque venga de tus fuentes.',n6:'Ahora quien no puede escuchar el audio tiene lo mismo en texto. Un material accesible ofrece más de una forma de llegar al contenido.'}[k]}
   if(ev==='nb_src_some')o.msg='Faltan fichas. Vuelve a Agregar y marca las que faltan.';
   if(ev==='nb_ask_nosrc'||ev==='nb_gen_nosrc')o.msg='Sin fuentes, el cuaderno no tiene de dónde sacar la información.';
   if(ev==='nb_ask')o.msg='Mira los números al final de cada frase: son las citas. Toca uno.';
   if(ev==='nb_cite'&&!has('nx','n2'))o.msg='Ese fragmento es de donde sale el dato. Comprueba otra cita.';
-  if(ev==='nb_gen'&&!has('nx','n3'))o.msg='Este se generó sin pedido: ¿para qué grupo y qué momento sirve? Ahora prueba con ✎ Personalizar.';
-  if(ev==='nb_gen_per'&&!has('nx','n3'))o.msg='Este tiene pedido. Genera también uno sin pedido para comparar.';
-  if(ev==='nb_form_short')o.msg='Un buen pedido dice para quién es el material y algo más: momento, foco o forma.';
-  if(ev==='nb_line_bad')o.msg='Esa frase no aparece en tus fuentes. Corrígela.';
+  if(ev==='nb_gen'&&!has('nx','n3'))o.msg='Este se generó sin pedido: no sabe para qué grupo es. Vuelve a generarlo y escribe un pedido.';
+  if(ev.startsWith('nb_gen_per_')||ev.startsWith('nb_gen_')){const k=ev.replace('nb_gen_per_','').replace('nb_gen_','');if(NBMSG[k])o.msg=NBMSG[k]}
+  if(ev==='nb_ped_short')o.msg='Un buen pedido dice para quién es el material y qué tiene que tener. Por ejemplo: "Para mi grupo de 8º que repasa en casa, en lenguaje simple y con ejemplos".';
+  if(ev==='nb_share')o.msg='Compartir desde el cuaderno no alcanza: tus estudiantes tendrían que tener acceso al cuaderno. Para usar un material solo, descárgalo o expórtalo desde ⋮.';
+  if(ev==='nb_forms'&&!has('nx','n5'))o.msg='Lee cada pregunta. Una dice algo que la ficha 1 no dice: corrígela en el formulario y guarda.';
+  if(ev==='nb_fq_save'&&!NB.fixed)o.msg='Todavía hay una pregunta que dice más que la fuente. La ficha 1 habla de lo más alto del país.';
+  if(ev==='nb_doc'&&!NB.docx)o.msg='Para quien no escucha el audio sirve un informe, como la guía de estudio, exportado a Documentos.';
   return o},
- win:'¡Lo lograste! Armaste un cuaderno con tus fuentes, comprobaste citas, comparaste un material genérico con uno pensado para tu grupo y corregiste lo que la fuente no dice.',
+ win:'¡Lo lograste! Elegiste el formato según el uso, escribiste pedidos para tu grupo, sacaste los materiales del cuaderno, corregiste lo que la fuente no dice y sumaste una versión en texto para que nadie quede afuera.',
  hint(){if(!has('nx','n1'))return 'Presiona Agregar, marca las tres fichas y presiona Insertar.';
   if(!has('nx','n2'))return 'Usa la pregunta sugerida o escribe una. En la respuesta, toca dos números de cita distintos.';
-  if(!has('nx','n3'))return 'En Studio, presiona Guía de estudio para generar sin pedido. Después toca ✎ Personalizar, completa para quién es, el momento y la forma, y presiona Generar.';
-  return 'Abre el material con pedido y toca cada frase. Una dice algo que la ficha 1 no dice.'},
- show(){if(!has('nx','n1'))return ['#nbAdd','Agregar','bottom'];if(!has('nx','n2'))return NB.chat.length?['.nbcite','Una cita','top']:['#nbSend','Enviar','top'];if(!has('nx','n3'))return ['#nbStu','Studio','left'];return ['#nbStu','Generados','left']}};
+  if(!has('nx','n3')){const a=nbHas('audio',1);return a?'Ahora las preguntas para el aula virtual: presiona Cuestionario, escribe un pedido para tu grupo y presiona Generar ahora.':'Para escuchar en casa, presiona Resumen de audio. Escribe un pedido que diga para quién es y qué tiene que tener, y presiona Generar ahora.'}
+  if(!has('nx','n4'))return 'En la lista de Studio, presiona ⋮ junto al audio y elige Descargar. Después ⋮ junto al cuestionario y Exportar a Formularios.';
+  if(!has('nx','n5'))return 'En el formulario, la pregunta 3 dice "América del Sur". La ficha 1 dice que es lo más alto del país. Cambia esas palabras y presiona Guardar cambios.';
+  return 'Presiona Informes, elige la plantilla Guía de estudio, escribe un pedido y genera. Después ⋮ junto al informe y Exportar a Documentos.'},
+ show(){if(!has('nx','n1'))return ['#nbAdd','Agregar','bottom'];if(!has('nx','n2'))return NB.chat.length?['.nbcite','Una cita','top']:['#nbSend','Enviar','top'];
+  if(NB.form)return ['#nbPed','Tu pedido','top'];
+  if(!has('nx','n3'))return [nbHas('audio',1)?'[data-fmt="cues"]':'[data-fmt="audio"]','Este formato','left'];
+  if(!has('nx','n4')){if(NB.menu!==null)return ['.nbmenu','Elige aquí','left'];const ia=NB.mats.findIndex((m,i)=>m.k==='audio'&&m.per&&!NB.dl.has(i));const ic=NB.mats.findIndex(m=>m.k==='cues'&&m.per);return [`[data-mm="${ia>=0?ia:ic}"]`,'Más opciones','left']}
+  if(!has('nx','n5'))return NB.view==='forms'?['[data-fq="2"]','Revisa esta','top']:['#nbGenList','Exporta el cuestionario','left'];
+  const ii=NB.mats.findIndex(m=>m.k==='inf');if(ii<0)return ['[data-fmt="inf"]','Informes','left'];if(NB.menu!==null)return ['.nbmenu','Exportar a Documentos','left'];return [`[data-mm="${ii}"]`,'Más opciones','left']}};
 const GNB=[NBX];
 function nbStart(){B={added:true,act:'ins'};nbReset('V');S.bt=[{app:'nb'}];S.cur=0;go('nb')}
-const IVNB=[['#nbSrc','Fuentes','right','Los documentos con los que trabaja el cuaderno. Responde y genera solo a partir de ellos.'],['.m5main','Chat','top','Le preguntas sobre tus fuentes. Cada respuesta trae números de cita.'],['#nbStu','Studio','left','Genera materiales, como una guía de estudio o un cuestionario. Con ✎ Personalizar le dices para quién son y con qué forma.']];
+const IVNB=[['#nbSrc','Fuentes','right','Los documentos con los que trabaja el cuaderno. Responde y genera solo a partir de ellos.'],['.m5main','Chat','top','Le preguntas sobre tus fuentes. Cada respuesta trae números de cita.'],['#nbFmts','Studio','left','Diez formatos para generar materiales, desde un resumen de audio hasta un cómic. En cada uno escribes un pedido que dice para quién es y qué tiene que tener.'],['#nbStu','Materiales generados','left','Lo que generas queda en esta lista. Con ⋮ ves qué puedes hacer con cada material: descargarlo, exportarlo o solo usarlo dentro del cuaderno.']];
 const DEM_NB={intro:'Mira cómo se hace con otro cuaderno, sobre el ciclo del agua. Tú haces cada clic, siguiendo el cartel amarillo.',
  start:()=>{B={added:true,act:'ins'};nbReset('D');S.bt=[{app:'nb'}];S.cur=0;go('nb')},
  steps:[{t:'Presiona <b>Agregar</b> para sumar una fuente.',sel:'#nbAdd',lab:'Agregar',ev:'nb_add_open'},
  {t:'Marca la ficha y presiona <b>Insertar</b>.',sel:'#nbIns',lab:'Insertar',side:'top',ev:'nb_src_all',bind:()=>{const c=$('[data-pk="0"]');if(c&&!c.checked){c.checked=true;NB.pick[0]=true}}},
  {t:'Toca la pregunta sugerida.',sel:'#nbSug',lab:'Pregunta',side:'top',ev:'nb_ask'},
- {t:'Toca el número de la cita para ver de dónde sale el dato.',sel:'.nbcite',lab:'Cita',side:'top',ev:'nb_cite'}],
- end:'La cita muestra el fragmento de la fuente. Ahora te toca a ti, con las fichas de Geografía.'};
+ {t:'Toca el número de la cita para ver de dónde sale el dato.',sel:'.nbcite',lab:'Cita',side:'top',ev:'nb_cite'},
+ {t:'Ahora un material para escuchar. En Studio, presiona <b>Resumen de audio</b>.',sel:'[data-fmt="audio"]',lab:'Resumen de audio',side:'left',ev:'nb_form'},
+ {t:'El pedido ya está escrito: dice para quién es y qué tiene que tener. Presiona <b>Generar ahora</b>.',sel:'#nbGenP',lab:'Generar ahora',side:'top',ev:'nb_gen_per',bind:()=>{const t=$('#nbPed');if(t&&!t.value){t.value='Para estudiantes de 7º que repasan en casa: en lenguaje simple, con un ejemplo de su barrio.';NB.ped=t.value}}},
+ {t:'Presiona <b>⋮</b> junto al audio para ver qué puedes hacer con él.',sel:'[data-mm="0"]',lab:'Más opciones',side:'left',ev:'nb_menu'},
+ {t:'Presiona <b>Descargar</b>: así lo usas fuera del cuaderno.',sel:'[data-mi="dl"]',lab:'Descargar',side:'left',ev:'nb_dl'}],
+ end:'El audio ya no depende del cuaderno. Ahora te toca a ti, con las fichas de Geografía.'};
 
 /* ---------- Recorrido 4: El esqueleto accesible de tu actividad (Documentos) ---------- */
 const DDC={
@@ -2104,8 +2190,8 @@ const NOWT=(li,href,lab)=>({h:()=>`<h3>Ahora con tu cuenta</h3><ol>${li.map(x=>`
 Object.assign(TOURS,{
  gr:{name:'Graba la presentación modelo',start:grStart,steps:[sStep('Ya corregiste la presentación de Geografía sobre las regiones del Uruguay. Quieres que tus estudiantes la vean antes de la clase, con tu explicación.','Graba un video breve con la presentación, revisa sus subtítulos y compártelo con el grupo.'),iStep(IVGR),demoStep(DEM_GR),chReal(GRX,GGR,grStart),
   NOWT(['Haz una copia de la versión corregida de "Presentación para mejorar" y escribe en las notas lo que vas a decir.','Presiona Grabar, arriba a la derecha, y graba de 1 a 2 minutos. Si prefieres, graba solo tu voz.','Revisa los subtítulos antes de compartir y mira el video como lo vería un estudiante.','Comparte el video con el grupo como Lector.'],'https://docs.google.com/presentation/d/1GIizdRZn7WvdYww0NVme22t6LvIxonOksBfPGgBSNI0/copy','Hacer una copia de la versión corregida')]},
- nb:{name:'Un cuaderno, varios materiales',start:nbStart,steps:[sStep('Para una clase sobre las regiones del Uruguay ya tienes tres fichas verificadas en 02 Materiales de consulta. Quieres preparar con ellas un material para tus estudiantes.','Arma un cuaderno con las tres fichas, comprueba citas, compara un material genérico con uno pensado para tu grupo y corrige lo que no dice la fuente.'),iStep(IVNB),demoStep(DEM_NB),chReal(NBX,GNB,nbStart),
-  NOWT(['Entra a Gemini Notebook con tu cuenta institucional y crea un cuaderno.','Sube las tres fuentes de práctica, o tus recursos verificados.','Genera el mismo material dos veces: sin pedido y con un pedido que diga para quién es, para qué momento y con qué forma.','Compara los dos y revisa cada dato contra las fuentes antes de usarlo.'],'https://notebooklm.google.com','Abrir Gemini Notebook')]},
+ nb:{name:'Un cuaderno, varios materiales',start:nbStart,steps:[sStep('Para una clase sobre el relieve del Uruguay ya tienes tres fichas verificadas en 02 Materiales de consulta. Tu grupo necesita un repaso para escuchar en casa y preguntas para responder en el aula virtual. Gemini Notebook tiene diez formatos, pero no todos se pueden usar fuera del cuaderno ni llegan igual a todos tus estudiantes.','Elige el formato según el uso, escribe pedidos para tu grupo, saca los materiales del cuaderno, revísalos y suma una versión en texto para que nadie quede afuera.'),iStep(IVNB),demoStep(DEM_NB),chReal(NBX,GNB,nbStart),
+  NOWT(['Entra a Gemini Notebook con tu cuenta institucional y crea un cuaderno con tus recursos verificados.','En Studio, elige el formato según para qué lo vas a usar y escribe un pedido que diga para quién es y qué tiene que tener.','Con ⋮ mira qué puedes hacer con cada material: el audio y el informe se descargan o se exportan, las tarjetas solo se usan dentro del cuaderno.','Antes de compartir, revisa cada dato contra las fuentes y piensa qué le falta para que todos puedan usarlo: un texto para el audio, subtítulos para el video, texto alternativo para las imágenes.'],'https://notebooklm.google.com','Abrir Gemini Notebook')]},
  dc:{name:'El esqueleto accesible de tu actividad',start:ddStart,steps:[sStep('Una colega te pasó la actividad de Geografía para la clase 2. Está escrita "a mano": los títulos están agrandados, las consignas numeradas con el teclado, los datos alineados con espacios, el mapa sin descripción y el enlace dice "clic aquí".','Convierte la actividad en un documento accesible.'),iStep(IVDD),demoStep(DEM_DD),chReal(DDX,GDD,ddStart),
   NOWT(['Abre la actividad de tu clase en Documentos de Google.','Marca los títulos con Título y Título 1 desde el menú de estilos, y mira el esquema en Ver, Mostrar esquema.','Usa Formato, Viñetas y numeración para las consignas, e Insertar, Tabla para los datos.','Para el texto alternativo, clic derecho sobre la imagen y Texto alternativo. Para el enlace, selecciona el texto y presiona Insertar enlace.'],'https://docs.google.com','Abrir Documentos')]},
  av:{name:'Tus materiales en el aula virtual',start:avStart,steps:[sStep('Los materiales de la clase 2 están en la subcarpeta 03 Para estudiantes: la actividad, la presentación y el video. Ahora tienen que llegar a tus estudiantes por el aula virtual.','Comparte cada material con los permisos justos, súmalos a la página del aula virtual y mírala como la vería un estudiante.'),iStep(IVAV),demoStep(DEM_AV),chReal(AVX,GAV,avStart),
