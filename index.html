@@ -565,7 +565,7 @@ return {done:function(k){if(!DONE.has(k)){DONE.add(k);sync()}},lms:!!api}})();
 .slthb>span{font-size:11px;color:var(--muted);width:12px}
 .slthb.on{border-color:var(--blue)}
 .slmain{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;overflow:auto;min-width:0}
-.slcanvas{width:100%;max-width:640px}
+.slcanvas{width:100%;max-width:640px;flex:none}
 .slsl{position:relative;width:100%;aspect-ratio:16/9;border:1px solid #c7cdd4;box-shadow:0 1px 3px rgba(0,0,0,.12);overflow:hidden;padding:5% 6%;display:flex;flex-direction:column;gap:6%;background:#fff}
 .slsl.th{width:104px;padding:4% 6%;gap:4%;pointer-events:none}
 .slph{position:absolute;inset:0;z-index:0}
@@ -584,6 +584,26 @@ return {done:function(k){if(!DONE.has(k)){DONE.add(k);sync()}},lms:!!api}})();
 .slnotes{width:100%;max-width:640px;max-height:120px;overflow:auto;box-sizing:border-box;background:#fff;border:1px solid #c7cdd4;border-radius:6px;padding:8px 10px;font-size:13px;cursor:text;min-height:64px}
 .slnotes.on{border-color:var(--blue);box-shadow:0 0 0 2px rgba(11,87,208,.2)}
 .slnotes b{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.slgbtn{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #dadce0;border-radius:18px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.slgbtn:hover{background:#f1f3f4}
+.slgrow{display:flex;gap:8px;align-items:center;flex:none}
+.slgprev{flex:none;width:100%;max-width:640px;border:1px solid #c7cdd4;border-radius:10px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);overflow:hidden}
+.slgprev .slsl{border:none;box-shadow:none}
+.slgpb{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid #e3e3e3;font-size:13px}
+.slgpb .sp{flex:1}
+.slgsus{background:#0b57d0;color:#fff;border:none;border-radius:18px;padding:6px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.slgq{background:#f1f3f4;border-radius:12px;padding:8px 10px;font-size:12.5px;color:#444}
+.slgr{font-size:12.5px;color:#444}
+.slgr b{display:block;font-size:12px;margin-bottom:2px}
+.slgA{position:absolute;inset:0;display:flex;flex-direction:column}
+.slgA svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.slgAt{position:absolute;left:6%;right:6%;bottom:8%;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.slgB{display:flex;flex-direction:column;gap:6%;height:100%}
+.slgBt{font-weight:700}
+.slgBc{display:flex;gap:5%;flex:1;align-items:center}
+.slgBd{flex:1;background:#eef6f5;border-left:4px solid #1f6f78;border-radius:4px;padding:4% 5%;color:#1d1d1b;line-height:1.25}
+.slgBi{width:42%}
+.slgBi svg{width:100%;display:block;border-radius:4px}
 .slpanel{width:230px;flex:none;background:#fff;border-left:1px solid var(--line);padding:10px 12px;overflow:auto;display:flex;flex-direction:column;gap:8px}
 .slph2{display:flex;justify-content:space-between;align-items:center}
 .slth{display:flex;align-items:center;gap:8px;text-align:left;font:inherit;font-size:13px;background:#f8f9fa;border:1px solid #dadce0;border-radius:6px;padding:6px 8px;cursor:pointer}
@@ -1631,7 +1651,7 @@ const PRC={
   slides:()=>[{bx:[{id:'t1',k:'t',txt:'El ciclo del agua',font:'Roboto',size:44}],an:''},{bx:[{id:'t2',k:'t',txt:'Etapas del ciclo',font:'Roboto',size:36},{id:'b2',k:'bul',font:'Roboto',size:24}],an:''}],
   idea:'El agua circula entre el mar, el aire y la tierra.'}};
 let PR={};
-function prReset(c){const C=PRC[c];PR={c,theme:'fiesta',sel:0,box:null,panel:null,focus:null,clip:null,cut:false,idea:'',ideaTxt:'',notes:C.slides().map(()=>''),sl:C.slides(),pres:false,pi:0,ok:{}}}
+function prReset(c){const C=PRC[c];PR={c,theme:'fiesta',sel:0,box:null,panel:null,focus:null,clip:null,cut:false,idea:'',ideaTxt:'',notes:C.slides().map(()=>''),sl:C.slides(),pres:false,pi:0,ok:{},gem:null,undo:null}}
 const prC=()=>PRC[PR.c];
 const prBox=id=>{for(const s of PR.sl)for(const b of s.bx)if(b.id===id)return b;return null};
 /* comprobaciones */
@@ -1653,9 +1673,13 @@ function slBoxHTML(b,i,thumb){const T=SLTH[PR.theme],sl=PR.sl[i],photo=sl.bg==='
    return PR.ideaTxt?`<div class="slbx slb${on}"${at} style="${st}">${esc(PR.ideaTxt)}</div>`:`<div class="slbx slb slempty${on}"${at}><input id="slIdea" aria-label="Escribe una sola idea para la diapositiva" placeholder="Escribe una sola idea y presiona Enter" value="${esc(PR.idea)}"><button class="gmb2" id="slIdeaOk">Listo</button></div>`}
   return `<div class="slbx slb${on}"${at} style="${st}"><ul>${prC().bul.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`}
  if(b.k==='img')return `<div class="slbx sli${on}"${at} aria-label="Imagen: ${esc(SLIMG[b.img].t)}">${SLIMG[b.img].svg}</div>`}
-function slSlide(i,thumb){const s=PR.sl[i],T=SLTH[PR.theme];const bg=s.bg==='foto'?'':s.bg==='claro'?'background:#ffffff':s.bg==='oscuro'?'background:#1f2a36':`background:${T.bg}`;
+function slGem(s,v,thumb){const T=SLTH[PR.theme],k=thumb?0.13:0.72,ti='Cuchilla Grande y sierras del este',bo='Las sierras del este tienen las mayores alturas del país.';
+ if(v==='A')return `<div class="slsl${thumb?' th':''}" style="padding:0"><div class="slgA">${SVG_SIER.replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" ')}<div class="slgAt" style="font-family:Roboto,sans-serif;font-size:${(36*k).toFixed(1)}px">${ti}</div></div></div>`;
+ return `<div class="slsl${thumb?' th':''}" style="background:#ffffff"><div class="slgB"><div class="slgBt" style="font-family:Roboto,sans-serif;font-size:${(32*k).toFixed(1)}px;color:${T.tc==='#ffffff'?'#1f3a5f':T.tc}">${ti}</div><div class="slgBc"><div class="slgBd" style="font-family:Roboto,sans-serif;font-size:${(24*k).toFixed(1)}px">${bo}</div><div class="slgBi">${SVG_SIER}</div></div></div></div>`}
+function slSlide(i,thumb){const s=PR.sl[i],T=SLTH[PR.theme];if(s.gem)return slGem(s,s.gem,thumb);const bg=s.bg==='foto'?'':s.bg==='claro'?'background:#ffffff':s.bg==='oscuro'?'background:#1f2a36':`background:${T.bg}`;
  return `<div class="slsl${thumb?' th':''}" style="${bg}">${s.bg==='foto'?`<div class="slph">${SVG_PHOTO}</div>`:''}${s.bx.map(b=>slBoxHTML(b,i,thumb)).join('')}</div>`}
 function slPanel(){const p=PR.panel;if(!p)return '';
+ if(p==='gem'){const g=PR.gem||{};return `<aside class="slpanel" id="slPanel" aria-label="Gemini"><div class="slph2"><b>✦ Gemini</b><button class="m4lnk" id="slPX" aria-label="Cerrar">✕</button></div><div class="slgq">Rediseña esta diapositiva para comunicar el contenido de la forma más eficaz posible. Opta por diseños visualmente atractivos.</div>${g.busy?'<p class="g-small">Redactando ideas…</p>':g.v?`<div class="slgr"><b>Razonamiento del modelo</b>${g.v==='A'?'Se rediseñó la diapositiva con una imagen a pantalla completa para darle más impacto visual al título.':'Se reorganizó el contenido en un recuadro destacado junto a una imagen de las sierras, para comunicar el dato clave de forma clara.'}</div><button class="gmb2" id="slGOtra">Pedir otra versión</button>`:''}<p class="g-small">Gemini en Workspace puede cometer errores.</p></aside>`}
  if(p==='tema')return `<aside class="slpanel" id="slPanel"><div class="slph2"><b>Temas</b><button class="m4lnk" id="slPX" aria-label="Cerrar">✕</button></div><p class="g-small">El tema se aplica a toda la presentación.</p>${Object.keys(SLTH).map(k=>`<button class="slth${PR.theme===k?' on':''}" data-th="${k}"><span class="slsw" style="background:${SLTH[k].bg}"></span>${SLTH[k].n}</button>`).join('')}</aside>`;
  if(p==='fondo')return `<aside class="slpanel" id="slPanel"><div class="slph2"><b>Fondo de la diapositiva ${PR.sel+1}</b><button class="m4lnk" id="slPX" aria-label="Cerrar">✕</button></div>${Object.keys(SLBG).map(k=>`<button class="slth" data-bg="${k}">${SLBG[k]}</button>`).join('')}<button class="slth" data-bg="tema">Usar el fondo del tema</button></aside>`;
  if(p==='anim'){const L=PR.sl.map((s,i)=>s.an?`<div class="slan"><span>Diapositiva ${i+1}: título - ${s.an}</span><button class="gmb2" data-anx="${i}">Quitar</button></div>`:'').join('');
@@ -1670,7 +1694,7 @@ APPS.sl={tab:'Presentaciones',url:'slides.google.com (simulado)',h:()=>{const b=
  return `<div class="slapp">${SIMNOTE}<div class="sltop"><span class="slico" aria-hidden="true"></span><b>${esc(prC().file)}</b><span class="sp"></span><button class="gmb" id="slPres">▶ Presentar</button></div>
  <div class="sltool" role="toolbar" aria-label="Herramientas"><button id="slTema">Tema</button><button id="slFondo">Fondo</button>${fsel}${zsel}<button id="slAnim">Animación</button><span class="slsep"></span><button id="slCut"${txt?'':' disabled'}>✂ Cortar</button><button id="slPaste"${PR.clip&&PR.focus==='notes'?'':' disabled'}>📋 Pegar</button><span class="slsep"></span><button id="slRep"${img?'':' disabled'}>Reemplazar imagen</button></div>
  <div class="slbody"><nav class="slfilm" aria-label="Diapositivas">${PR.sl.map((s,i)=>`<button class="slthb${PR.sel===i?' on':''}" data-sl="${i}" aria-label="Diapositiva ${i+1}"><span>${i+1}</span>${slSlide(i,true)}</button>`).join('')}</nav>
- <div class="slmain"><div class="slcanvas" id="slCanvas">${slSlide(PR.sel,false)}</div><div class="slnotes${PR.focus==='notes'?' on':''}" id="slNotes" tabindex="0"><b>Notas del orador</b><div class="slnt">${PR.notes[PR.sel]?esc(PR.notes[PR.sel]).replace(/\n/g,'<br>'):'<span class="g-small">Haz clic para agregar notas del orador</span>'}</div></div></div>${slPanel()}</div>${pres}</div>`},
+ <div class="slmain">${prGemPrev()||`<div class="slcanvas" id="slCanvas">${slSlide(PR.sel,false)}</div>`}${prGemUI()}<div class="slnotes${PR.focus==='notes'?' on':''}" id="slNotes" tabindex="0"><b>Notas del orador</b><div class="slnt">${PR.notes[PR.sel]?esc(PR.notes[PR.sel]).replace(/\n/g,'<br>'):'<span class="g-small">Haz clic para agregar notas del orador</span>'}</div></div></div>${slPanel()}</div>${pres}</div>`},
  b:()=>{const P=()=>render();
   $$('[data-sl]').forEach(x=>x.onclick=()=>{PR.sel=+x.dataset.sl;PR.box=null;PR.focus=null;if(PR.panel==='alt'||PR.panel==='img')PR.panel=null;P();emit('pr_slide'+PR.sel)});
   $$('[data-bx]').forEach(x=>{const f=e=>{if(e.target.closest('#slIdea,#slIdeaOk'))return;PR.box=x.dataset.bx;PR.focus='box';P();emit('pr_sel_'+PR.box)};x.onclick=f;x.onkeydown=e=>{if(e.key==='Enter')f(e)}});
@@ -1701,14 +1725,26 @@ APPS.sl={tab:'Presentaciones',url:'slides.google.com (simulado)',h:()=>{const b=
    if(/^(imagen|foto|mapa|dibujo)\.?$/i.test(v)){toast('Di qué muestra, no solo qué es.');return}
    b.alt=v;PR.panel=null;P();emit(SLIMG[b.img].ok?'pr_alt':'pr_alt_stock');if(!SLIMG[b.img].ok)toast('Describiste la imagen, pero sigue sin aportar a la clase. Reemplázala por una que muestre las regiones o las sierras.');prCheck()};
   $('#slPres').onclick=()=>{PR.pres=true;PR.pi=0;P();emit('pr_present')};
+  prGemBind();
   const ex=$('#slExit');if(ex){ex.onclick=()=>{PR.pres=false;P();emit('pr_exit')};
    $('#slPrev').onclick=()=>{if(PR.pi>0){PR.pi--;P()}};
    $('#slNext').onclick=()=>{if(PR.pi<PR.sl.length-1){PR.pi++;P();if(PR.pi===PR.sl.length-1)emit(prOk.p6a()?'pr_present_end':'pr_present_end_anim')}}}}};
+/* Mejorar esta diapositiva (Gemini) */
+function prGemOn(){return PR.c==='V'&&typeof has==='function'&&has('px','p6')}
+function prGemPrev(){if(!prGemOn())return '';const g=PR.gem||{};if(!(g.v&&!g.busy))return '';return `<div class="slgprev" id="slGPrev" role="dialog" aria-label="Vista previa de la diapositiva">${slGem(null,g.v,false)}<div class="slgpb"><span>Vista previa de la diapositiva</span><span class="sp"></span><button class="slgsus" id="slGSus">Sustituir</button><button class="m4lnk" id="slGX" aria-label="Cerrar la vista previa">✕</button></div></div>`}
+function prGemUI(){if(!prGemOn())return '';const g=PR.gem||{};if(g.v&&!g.busy)return '';
+ return `<div class="slgrow">${PR.undo?'<button class="gmb2" id="slGUndo">↶ Deshacer</button>':''}<button class="slgbtn" id="slGem">✨ Mejorar esta diapositiva</button></div>`}
+function prGemBind(){const P=()=>render();
+ const gb=$('#slGem');if(gb)gb.onclick=()=>{PR.gem={busy:true,n:(PR.gem&&PR.gem.n)||0};PR.panel='gem';P();emit(PR.sel===2?'pr_gem_open':'pr_gem_open_other');setTimeout(()=>{if(!PR.gem)return;PR.gem.busy=false;PR.gem.v=PR.gem.n%2===0?'A':'B';PR.gem.n++;P();emit('pr_gem_prev_'+PR.gem.v)},1300)};
+ const gO=$("#slGOtra");if(gO)gO.onclick=()=>{PR.gem.busy=true;PR.gem.v=null;P();emit('pr_gem_other');setTimeout(()=>{if(!PR.gem)return;PR.gem.busy=false;PR.gem.v=PR.gem.n%2===0?'A':'B';PR.gem.n++;P();emit('pr_gem_prev_'+PR.gem.v)},1300)};
+ const gx=$('#slGX');if(gx)gx.onclick=()=>{PR.gem={n:PR.gem.n};P();emit('pr_gem_x')};
+ const gs=$('#slGSus');if(gs)gs.onclick=()=>{const v=PR.gem.v,s=PR.sl[PR.sel];PR.undo={i:PR.sel,gem:s.gem||null,bg:s.bg};s.gem=v;s.bg='claro';PR.gem={n:PR.gem.n};PR.panel=null;P();emit(PR.sel!==2?'pr_gem_sus_other':v==='A'?'pr_gem_sus_A':'pr_gem_sus_B')};
+ const gu=$('#slGUndo');if(gu)gu.onclick=()=>{const u=PR.undo;PR.sl[u.i].gem=u.gem;PR.sl[u.i].bg=u.bg;PR.undo=null;P();emit('pr_gem_undo')}}
 /* desafío */
 const PRX={id:'px',title:'Tu desafío',
  intro:`<p>Corrige "Presentación para mejorar" con lo que viste en la unidad 5.2.</p><p>Resuelve los mini desafíos, en el orden que quieras:</p>`,
- items:[['p1','Elige un tema sobrio para toda la presentación'],['p2','En la diapositiva 2, deja una sola idea en pantalla y pasa el resto a las notas del orador'],['p3','Usa letra legible en todos los textos: cambia Impact y Comic Sans por una fuente simple, como Roboto, Arial, Verdana u Open Sans, y deja el texto en 24 puntos o más'],['p4','Pon el texto de la diapositiva 3 sobre un fondo liso'],['p5','Cambia la imagen decorativa de la diapositiva 4 por una que aporte y escribe su texto alternativo'],['p6','Quita las animaciones y mira la presentación completa en modo presentación',2]],
- stage:{2:'La presentación ya se lee mejor. Falta revisar cómo se ve al presentarla.'},
+ items:[['p1','Elige un tema sobrio para toda la presentación'],['p2','En la diapositiva 2, deja una sola idea en pantalla y pasa el resto a las notas del orador'],['p3','Usa letra legible en todos los textos: cambia Impact y Comic Sans por una fuente simple, como Roboto, Arial, Verdana u Open Sans, y deja el texto en 24 puntos o más'],['p4','Pon el texto de la diapositiva 3 sobre un fondo liso'],['p5','Cambia la imagen decorativa de la diapositiva 4 por una que aporte y escribe su texto alternativo'],['p6','Quita las animaciones y mira la presentación completa en modo presentación',2],['p7','En la diapositiva 3, usa "Mejorar esta diapositiva" y sustituye solo por una propuesta que mantenga todo el contenido',3]],
+ stage:{2:'La presentación ya se lee mejor. Falta revisar cómo se ve al presentarla.',3:'La presentación quedó lista. Ahora prueba la ayuda de Gemini: debajo de la diapositiva aparece "Mejorar esta diapositiva".'},
  start:'Empieza por el tema, con el botón Tema de la barra de herramientas.',
  react(ev){const o={done:[]};
   if(ev.startsWith('pr_ok_')){const k=ev.slice(6);o.done.push(k);o.msg={p1:'Un tema sobrio deja que se lea el contenido.',p2:'La idea queda en pantalla y la explicación, en tus notas.',p3:'Ahora todos los textos usan una letra legible y de buen tamaño.',p4:'El texto ya no compite con la foto.',p5:'La imagen aporta a la clase y quien no la ve sabe qué muestra.'}[k]}
@@ -1724,16 +1760,24 @@ const PRX={id:'px',title:'Tu desafío',
   if(ev==='pr_anim_one')o.msg='Quedan otras animaciones en la lista.';
   if(ev==='pr_anim_all')o.msg='Sin animaciones, la atención queda en el contenido. Ahora presiona Presentar.';
   if(ev==='pr_present_end_anim')o.msg='¿Notaste los títulos que giran? Quita las animaciones y vuelve a mirarla.';
+  if(ev==='pr_gem_open_other')o.msg='Para este desafío, usa la ayuda en la diapositiva 3, la de las sierras.';
+  if(ev==='pr_gem_open')o.msg='Gemini recibe el pedido y genera una propuesta de diseño. Mírala con atención antes de decidir.';
+  if(ev==='pr_gem_prev_A'||ev==='pr_gem_prev_B')o.msg='Revisa la vista previa antes de sustituir: ¿están el título y el dato de las sierras? ¿Se lee bien? Tu diapositiva sigue en la miniatura de la izquierda.';
+  if(ev==='pr_gem_sus_A')o.msg='La nueva diapositiva quedó sin el dato de las sierras, y el título está sobre la foto. Presiona Deshacer y pide otra versión.';
+  if(ev==='pr_gem_sus_other')o.msg='Ese cambio fue en otra diapositiva. Si no te convence, presiona Deshacer.';
+  if(ev==='pr_gem_undo')o.msg='Volviste a tu diapositiva. Presiona "Mejorar esta diapositiva" y pide otra versión.';
+  if(ev==='pr_gem_sus_B'){o.done.push('p7');o.msg='La propuesta mantiene el título y el dato, en un recuadro claro y con una imagen que muestra las sierras. Si Gemini suma imágenes, revisa también su texto alternativo.'}
   if(ev==='pr_present_end'&&has('px','p1')&&has('px','p2')&&has('px','p3')&&has('px','p4')&&has('px','p5'))o.done.push('p6');
   return o},
- win:'¡Lo lograste! La presentación acompaña lo que dices: una idea por diapositiva, letra legible, buen contraste e imágenes que aportan.',
+ win:'¡Lo lograste! La presentación acompaña lo que dices: una idea por diapositiva, letra legible, buen contraste e imágenes que aportan. Y la propuesta de Gemini la aplicaste después de revisarla.',
  hint(){if(!has('px','p1'))return 'Presiona Tema y elige uno liso, como Simple claro o Marea.';
   if(!has('px','p2'))return 'Toca la diapositiva 2 y el cuadro con viñetas. Presiona Cortar, toca las notas del orador y presiona Pegar. Después escribe en el cuadro vacío una sola idea, por ejemplo: "'+PRC.V.idea+'"';
   if(!has('px','p3'))return 'Revisa cada diapositiva: toca cada texto y mira la fuente y el tamaño en la barra. El título de la 1 usa Impact, el subtítulo y el texto de la 2 usan Comic Sans. Elige Roboto, Arial, Verdana u Open Sans, y 24 o más para el texto.';
   if(!has('px','p4'))return 'Toca la diapositiva 3, presiona Fondo y elige un color liso.';
   if(!has('px','p5'))return 'Toca la diapositiva 4 y la imagen. Presiona Reemplazar imagen y elige el mapa o las sierras. Después haz clic derecho sobre la imagen, elige Texto alternativo y escribe qué muestra.';
-  return 'Presiona Animación y quita cada una. Después presiona Presentar y avanza hasta la última diapositiva.'},
- show(){if(!has('px','p1'))return ['#slTema','Tema','bottom'];if(!has('px','p2'))return ['[data-sl="1"]','Diapositiva 2','right'];if(!has('px','p4'))return ['[data-sl="2"]','Diapositiva 3','right'];if(!has('px','p5'))return ['[data-sl="3"]','Diapositiva 4','right'];return ['#slAnim','Animación','bottom']}};
+  if(!has('px','p6'))return 'Presiona Animación y quita cada una. Después presiona Presentar y avanza hasta la última diapositiva.';
+  return 'Toca la diapositiva 3 y presiona "Mejorar esta diapositiva", debajo de la diapositiva. Mira la vista previa: si falta el dato de las sierras, cierra la vista previa (o presiona Deshacer si ya sustituiste) y pide otra versión.'},
+ show(){if(!has('px','p1'))return ['#slTema','Tema','bottom'];if(!has('px','p2'))return ['[data-sl="1"]','Diapositiva 2','right'];if(!has('px','p4'))return ['[data-sl="2"]','Diapositiva 3','right'];if(!has('px','p5'))return ['[data-sl="3"]','Diapositiva 4','right'];if(!has('px','p6'))return ['#slAnim','Animación','bottom'];return PR.sel!==2?['[data-sl="2"]','Diapositiva 3','right']:['#slGem','Mejorar esta diapositiva','top']}};
 const GPR=[PRX];
 function prStart(){B={added:true,act:'ins'};prReset('V');S.bt=[{app:'sl'}];S.cur=0;go('sl')}
 const IVPR=[['.slfilm','Diapositivas','right','Las miniaturas de cada diapositiva. Toca una para editarla.'],['.sltool','Barra de herramientas','bottom','Tema, fondo, letra, tamaño, animaciones e imágenes. Algunos botones se activan cuando seleccionas un texto o una imagen.'],['#slNotes','Notas del orador','top','Lo que vas a decir en cada diapositiva. Ahí va el texto que no entra en la pantalla.'],['#slPres','Presentar','left','Muestra la presentación como la ve el grupo.']];
@@ -1779,9 +1823,9 @@ function ivOverlay(L){if(document.getElementById('ivOv'))return;ivPrep();CH.paus
 {const _ss=showStep;showStep=function(){_ss.apply(this,arguments);const L=ivList();if(L&&!document.getElementById('ivBtn')){gBody.insertAdjacentHTML('beforeend','<p><button class="g-btn alt" id="ivBtn">Conocer la pantalla</button></p>');document.getElementById('ivBtn').onclick=()=>ivOverlay(L)}}}
 const TOURS={
 pr:{name:'Corrige la presentación',start:prStart,steps:[
- sStep('Te llega "Presentación para mejorar", una clase de Geografía sobre las regiones del Uruguay. Tiene los errores más frecuentes: un tema recargado, una diapositiva con ocho viñetas, letras decorativas, texto sobre una foto, una imagen que no aporta y animaciones en cada título.','Corrige la presentación para que acompañe la explicación y mírala como la vería el grupo.'),
+ sStep('Te llega "Presentación para mejorar", una clase de Geografía sobre las regiones del Uruguay. Tiene los errores más frecuentes: un tema recargado, una diapositiva con ocho viñetas, letras decorativas, texto sobre una foto, una imagen que no aporta y animaciones en cada título.','Corrige la presentación para que acompañe la explicación y mírala como la vería el grupo. Al final, prueba la ayuda de Gemini para rediseñar una diapositiva y decide si la aplicas.'),
  iStep(IVPR),demoStep(DEM_PR),chReal(PRX,GPR,prStart),
- {h:()=>`<h3>Ahora con tu cuenta</h3><ol><li>Abre "Presentación para mejorar", haz una copia en tu Drive y corrige tres diapositivas.</li><li>Para cambiar el tema: Diapositiva, Cambiar tema. Para el fondo: Diapositiva, Cambiar fondo.</li><li>Para el texto alternativo: clic derecho sobre la imagen y Texto alternativo.</li><li>Para quitar animaciones: Insertar, Animación, y elimina cada una.</li><li>Compara tus cambios con la versión corregida.</li></ol><div class="g-note">Las notas del orador están debajo de cada diapositiva. Si no las ves, abre Ver y elige Mostrar notas del orador.</div><p><a class="g-btn alt" href="https://docs.google.com/presentation/d/1qGY-SXkCIYtEXl7j-vTHrqlbY0HzbzGbc3CkRckEiOw/copy" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Hacer una copia de "Presentación para mejorar"</a> <a class="g-btn alt" href="https://docs.google.com/presentation/d/1GIizdRZn7WvdYww0NVme22t6LvIxonOksBfPGgBSNI0/preview" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Ver la versión corregida</a></p>${FIN}`}]}};
+ {h:()=>`<h3>Ahora con tu cuenta</h3><ol><li>Abre "Presentación para mejorar", haz una copia en tu Drive y corrige tres diapositivas.</li><li>Para cambiar el tema: Diapositiva, Cambiar tema. Para el fondo: Diapositiva, Cambiar fondo.</li><li>Para el texto alternativo: clic derecho sobre la imagen y Texto alternativo.</li><li>Para quitar animaciones: Insertar, Animación, y elimina cada una.</li><li>Compara tus cambios con la versión corregida.</li><li>Prueba "Mejorar esta diapositiva", debajo de la diapositiva. Antes de presionar Sustituir, revisa que no falte contenido.</li></ol><div class="g-note">Las notas del orador están debajo de cada diapositiva. Si no las ves, abre Ver y elige Mostrar notas del orador.</div><p><a class="g-btn alt" href="https://docs.google.com/presentation/d/1qGY-SXkCIYtEXl7j-vTHrqlbY0HzbzGbc3CkRckEiOw/copy" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Hacer una copia de "Presentación para mejorar"</a> <a class="g-btn alt" href="https://docs.google.com/presentation/d/1GIizdRZn7WvdYww0NVme22t6LvIxonOksBfPGgBSNI0/preview" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Ver la versión corregida</a></p>${FIN}`}]}};
 /* ===================== MÓDULO 5: recorridos 2 a 5 ===================== */
 const wc=t=>String(t||'').trim().split(/\s+/).filter(Boolean).length;
 const ICOL={sl:'#f4b400',vd:'#7e57c2',doc:'#4285f4',nb:'#1a73e8'};
